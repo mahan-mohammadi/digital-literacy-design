@@ -1,0 +1,731 @@
+% !TeX program = xelatex
+\documentclass[14pt,a4paper]{extarticle}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,longtable,booktabs,array,graphicx,pdflscape,xcolor,hyperref}
+\usepackage{xepersian}
+\settextfont[
+  Path=fonts/,
+  Extension=.ttf,
+  UprightFont=BNazanin
+]{BNazanin}
+\setlatintextfont{Times New Roman}
+\newfontfamily\commafont[Script=Arabic]{Amiri}
+\newcommand{\faComma}{{\commafont\char"060C}}
+\newcommand{\faDecimalSeparator}{{\commafont\char"066B}}
+\pdfstringdefDisableCommands{\def\faComma{،}\def\faDecimalSeparator{٫}}
+\newcommand{\diagramplaceholder}[2]{%
+  \begin{center}
+    \fbox{\begin{minipage}[c][0.55\textheight][c]{0.88\linewidth}
+      \centering
+      {\Large\bfseries جایگاه تصویر #2}\par\vspace{0.8cm}
+      {\ttfamily\detokenize{#1}}\par\vspace{0.8cm}
+      تصویر این بخش از مخزن \lr{GitHub} بارگذاری/پیوند داده خواهد شد.\par\vspace{0.4cm}
+      \href{https://github.com/mahan-mohammadi/digital-literacy-design/tree/main/chapter5_domain/diagrams}{\texttt{GitHub link}}
+    \end{minipage}}
+  \end{center}%
+}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}\sloppy
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\markphrase}[2]{\underline{#2}\textsuperscript{\lr{#1}}}
+\begin{document}
+\begin{titlepage}\centering
+{\Large دانشگاه شهرکرد گروه مهندسی کامپیوتر\par}
+\vspace{2cm}
+{\Huge\bfseries مدل‌سازی دامنه\par}
+\vspace{0.6cm}
+{\LARGE سامانه هوشمند آموزش سواد دیجیتال با گیمیفیکیشن\par}
+\vspace{0.6cm}
+{\large\lr{Domain Modeling Chapter 5}\par}
+\vfill
+درس تحلیل و طراحی سیستم‌ها\par
+استاد: دکتر لیلا صمیمی دهکردی\par
+اعضای تیم: ماهان محمدی و محمدعلی حسینی\par
+نیمسال اول ۱۴۰۵ ۱۴۰۶\par
+\end{titlepage}
+\tableofcontents\clearpage
+\section{جمع‌آوری اطلاعات دامنه (\lr{5.4.1})}
+هدف\faComma{} شناخت مفاهیم دامنه\faComma{} ویژگی‌ها و روابط آن‌ها مستقل از فناوری است. این گزارش پنج گام بخش ۵.۴ کتاب کانگ را به ترتیب طی می‌کند. مدل دامنه نمودار طراحی یا طرح پایگاه داده نیست و هیچ عملیات کلاس در آن تعریف نمی‌شود.
+\subsection{منابع و روش}
+
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.36\linewidth} >{\raggedleft\arraybackslash}p{0.44\linewidth}}
+\toprule \textbf{شناسه} & \textbf{منبع} & \textbf{کاربرد} \\ \midrule \endfirsthead
+\toprule \textbf{شناسه} & \textbf{منبع} & \textbf{کاربرد} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont SRC01} & \lr{\fontsize{9}{13}\selectfont Digital\_Literacy\_Project.docx} & تعریف رسمی پروژه و سه محور آموزشی \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont SRC02} & \lr{\fontsize{11}{13}\selectfont chapter4\_srs.tex} & نسخه ۰\faDecimalSeparator{}۱\faComma{} نیازمندی‌های \lr{R1} تا \lr{R15} و قیود \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont SRC03} & تصمیم‌های ثبت‌شده عضو تیم & قواعد تکمیلی\faComma{} عامل هوشمند\faComma{} لیگ و نسخه‌بندی \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont SRC04} & فصل پنجم کتاب کانگ\faComma{} بخش ۵.۴\faComma{} صفحات چاپی ۱۲۶ تا ۱۳۹ & روش پنج‌گانه و شکل‌های ۵-۷ تا ۵-۱۲ \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont SRC05} & \lr{\fontsize{9}{13}\selectfont Phase1\_Guide\_LLM\_Report.docx} & صفحه ۳؛ خروجی‌های الزامی فاز اول \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+اطلاعات از اسناد و گفت‌وگوی واقعی با عضو تیم جمع‌آوری شده‌اند؛ مصاحبه با کاربران یا متخصصان انجام نشده است. منبع روش با منبع قواعد کسب‌وکار متفاوت است. مفروضات و استنباط‌های جدید در بخش بازبینی مشخص شده‌اند.
+\subsection{محدوده دامنه}
+سه محور حفاظت حساب\faComma{} حریم خصوصی و تشخیص اطلاعات مشکوک در محصول حفظ می‌شوند. دانشجو\faComma{} مدرس و مدیر نقش‌های اصلی هستند. فرایندهای یادگیری\faComma{} تلاش\faComma{} ارزیابی\faComma{} مأموریت\faComma{} تمرین جبرانی\faComma{} امتیازدهی\faComma{} گواهی\faComma{} نسخه‌بندی و اعتراض\faComma{} مفاهیم اصلی را فراهم می‌کنند. عامل هوشمند به‌عنوان قابلیت محصول حفظ می‌شود\faComma{} اما موتور یا سرویس فنی آن در مدل دامنه کلاس مستقل ندارد.
+\section{طوفان فکری (\lr{5.4.2})}
+\subsection{روش و مشارکت اعضا}
+طبق شکل ۵-۸\faComma{} عبارت‌های اسمی\faComma{} وابستگی\faComma{} فعل متعدی\faComma{} صفت و مقدار\faComma{} عدد و کمیت\faComma{} مالکیت\faComma{} جزء و کل\faComma{} دربرگیری و تعمیم شناسایی شدند. ابتدا فهرست خام ۸۳ عبارت تهیه شد و سپس ۲۱ عبارت تکمیلی به آن افزوده شد. عبارات دارای زیرخط و شناسه\faComma{} بازنویسی تحلیلی بندهای \lr{SRS} هستند و نقل‌قول لفظ‌به‌لفظ محسوب نمی‌شوند. موارد تکمیلی و استنباطی جدا ثبت شده‌اند.
+\subsection{متن مبنای علامت‌گذاری‌شده}
+
+
+\subsubsection{کاربران و حساب‌ها}
+
+مدیر درخواست \underline{تأیید}\textsuperscript{\lr{B01}} ثبت‌نام \underline{دانشجو}\textsuperscript{\lr{B02}} را بررسی می‌کند؛ \underline{مدیر}\textsuperscript{\lr{B03}} مسئول مدیریت حساب است. تخصیص هم‌زمان \underline{نقش}\textsuperscript{\lr{B04}} دانشجو و \underline{مدرس}\textsuperscript{\lr{B05}} ممنوع است. مدیر امکان \underline{مسدودکردن}\textsuperscript{\lr{B06}} \underline{حساب}\textsuperscript{\lr{B07}} را دارد.
+
+\subsubsection{دوره‌ها}
+
+مدرس امکان \underline{ایجاد} \underline{دوره}\textsuperscript{\lr{B08}} را دارد و باید \underline{تأییدشده}\textsuperscript{\lr{B09}} باشد. برای هر نسخه\faComma{} \underline{عنوان}\textsuperscript{\lr{B10}}\faComma{} \underline{موضوع}\textsuperscript{\lr{B11}} و \underline{هدف} \underline{یادگیری}\textsuperscript{\lr{B12}} تعیین می‌شود. دوره شامل \underline{چند} \underline{ویدئوی} \underline{از} \underline{پیش} \underline{آماده}\textsuperscript{\lr{B13}} است. مدرس \underline{پیش‌نیاز} \underline{آموزشی} \underline{دوره}\textsuperscript{\lr{B14}}\faComma{} \underline{لیگ} \underline{موردنیاز} \underline{دوره}\textsuperscript{\lr{B15}}\faComma{} \underline{حداکثر} \underline{امتیاز} \underline{دوره}\textsuperscript{\lr{B16}}\faComma{} \underline{حداقل} \underline{نمره} \underline{قبولی}\textsuperscript{\lr{B17}} و \underline{وزن} \underline{فعالیت‌ها}\textsuperscript{\lr{B18}} را تعیین می‌کند.
+
+\subsubsection{مسیر یادگیری}
+
+دانشجو امکان \underline{ثبت‌نام} \underline{هم‌زمان} \underline{در} \underline{چند} \underline{دوره} \underline{مجاز}\textsuperscript{\lr{B19}} را دارد. سامانه \underline{وضعیت} \underline{مشاهده} \underline{ویدئوهای} \underline{هر} \underline{دانشجو}\textsuperscript{\lr{B20}} و \underline{موفقیت} \underline{در} \underline{همه} \underline{تمرین‌ها} \underline{و} \underline{مأموریت‌ها}\textsuperscript{\lr{B21}} را برای مجوز امتحان بررسی می‌کند. \underline{پیشرفت} \underline{آموزشی}\textsuperscript{\lr{B22}} مستقل از \underline{امتیاز} \underline{بازی}\textsuperscript{\lr{B23}} است. مدرس \underline{تمرین} \underline{برای} \underline{هر} \underline{ویدئو}\textsuperscript{\lr{B24}} تعریف می‌کند.
+
+\subsubsection{تمرین\faComma{} مأموریت و امتحان}
+
+تمرین از نوع \underline{تستی} \underline{و} \underline{تشریحی}\textsuperscript{\lr{B25}} است. \underline{پاسخ} \underline{تشریحی}\textsuperscript{\lr{B26}} توسط \underline{عامل} \underline{هوشمند}\textsuperscript{\lr{B27}} ارزیابی اولیه می‌شود و \underline{نمره} \underline{هر} \underline{پاسخ} \underline{تشریحی}\textsuperscript{\lr{B28}} با تأیید مدرس نهایی است. مأموریت دارای \underline{سناریو}\textsuperscript{\lr{B29}} و \underline{معیار} \underline{ارزیابی} \underline{مأموریت}\textsuperscript{\lr{B30}} است؛ \underline{اقدامات} \underline{یا} \underline{پاسخ‌های} \underline{قابل} \underline{قبول}\textsuperscript{\lr{B31}} مشخص می‌شوند. عامل \underline{محیط} \underline{فرضی} \underline{تعاملی}\textsuperscript{\lr{B32}} را تولید می‌کند. \underline{تصمیم‌ها} \underline{و} \underline{اقدامات} \underline{دانشجو}\textsuperscript{\lr{B33}} ثبت می‌شوند و \underline{نمره} \underline{پیشنهادی} \underline{عامل}\textsuperscript{\lr{B34}} پس از بررسی مدرس نهایی می‌شود. دانشجو \underline{بازخورد} \underline{آموزشی}\textsuperscript{\lr{B35}} می‌گیرد و در صورت شکست \underline{موقعیت} \underline{فرضی} \underline{جدید}\textsuperscript{\lr{B36}} ارائه می‌شود. مدرس \underline{بانک} \underline{سؤال} \underline{امتحانی}\textsuperscript{\lr{B37}} تهیه می‌کند که شامل \underline{سؤال} \underline{تستی} \underline{و} \underline{تشریحی}\textsuperscript{\lr{B38}} است. سوابق \underline{تلاش}\textsuperscript{\lr{B39}}\faComma{} \underline{پاسخ}\textsuperscript{\lr{B40}} و \underline{زمان} \underline{امتحان}\textsuperscript{\lr{B41}} نگهداری می‌شوند.
+
+\subsubsection{یادگیری هوشمند}
+
+سامانه \underline{سابقه} \underline{گفت‌وگوهای} \underline{آموزشی} \underline{هر} \underline{دانشجو}\textsuperscript{\lr{B42}} را ثبت و \underline{نقاط} \underline{ضعف}\textsuperscript{\lr{B43}} را شناسایی می‌کند. مدرس \underline{قواعد} \underline{پیشنهاد} \underline{جبرانی}\textsuperscript{\lr{B44}} را تعریف می‌کند؛ \underline{تمرین} \underline{جبرانی}\textsuperscript{\lr{B45}} با \underline{مهارت} \underline{یا} \underline{نوع} \underline{خطا}\textsuperscript{\lr{B46}} مرتبط است. \underline{معیار} \underline{بررسی} \underline{مجدد} \underline{مهارت}\textsuperscript{\lr{B47}} نیز تعریف می‌شود.
+
+\subsubsection{گیمیفیکیشن}
+
+سامانه \underline{مجموع} \underline{امتیازات} \underline{دانشجو}\textsuperscript{\lr{B48}} را ثبت و \underline{نمره} \underline{نهایی}\textsuperscript{\lr{B49}} را محاسبه می‌کند. در شکست\faComma{} \underline{جریمه} \underline{مصوب}\textsuperscript{\lr{B50}} اعمال می‌شود. \underline{سابقه} \underline{تخصیص} \underline{پاداش}\textsuperscript{\lr{B51}} مانع تکرار پاداش است. \underline{۱۰} \underline{لیگ} \underline{دانشجویی}\textsuperscript{\lr{B52}} و \underline{ارتقا} \underline{یا} \underline{تنزل} \underline{لیگ}\textsuperscript{\lr{B53}} با \underline{بازه‌های} \underline{۲۰۰} \underline{امتیازی}\textsuperscript{\lr{B54}} تعریف می‌شوند. هر لیگ \underline{جدول} \underline{رتبه‌بندی} \underline{مستقل}\textsuperscript{\lr{B55}} دارد و \underline{رتبه}\textsuperscript{\lr{B56}} از امتیاز حاصل می‌شود. \underline{مجموع} \underline{امتیازات} \underline{دوره‌های} \underline{هر} \underline{مدرس}\textsuperscript{\lr{B57}} و \underline{ارزیابی} \underline{مثبت} \underline{و} \underline{منفی} \underline{مدرس} \underline{توسط} \underline{دانشجو}\textsuperscript{\lr{B58}} در امتیاز مدرس اثر دارند. \underline{۱۰} \underline{لیگ} \underline{مستقل} \underline{مدرسان}\textsuperscript{\lr{B59}} با \underline{بازه} \underline{منفی} \underline{۱۰} \underline{تا} \underline{مثبت} \underline{۱۰}\textsuperscript{\lr{B60}} در ارزیابی تدریس مرتبط است؛ \underline{یک} \underline{ارزیابی} \underline{برای} \underline{هر} \underline{دانشجو} \underline{در} \underline{هر} \underline{دوره}\textsuperscript{\lr{B61}} مجاز است.
+
+\subsubsection{دستاوردها\faComma{} ارتباطات و نظارت}
+
+پس از \underline{تکمیل} \underline{موفق} \underline{دوره}\textsuperscript{\lr{B62}}\faComma{} \underline{گواهی}\textsuperscript{\lr{B63}} با \underline{نام} \underline{دانشجو\faComma{}} \underline{دوره} \underline{و} \underline{مدرس}\textsuperscript{\lr{B64}} صادر می‌شود. \underline{کسب} \underline{امتیاز} \underline{کامل} \underline{دوره}\textsuperscript{\lr{B65}} شرط \underline{نشان} \underline{مهارت}\textsuperscript{\lr{B66}} است. دانشجو \underline{پرسش} \underline{در} \underline{بخش} \underline{پرسش‌وپاسخ} \underline{دوره}\textsuperscript{\lr{B67}} ثبت می‌کند و \underline{پاسخ‌گویی} \underline{مدرس}\textsuperscript{\lr{B68}} و \underline{نظر} \underline{کیفیت} \underline{تدریس}\textsuperscript{\lr{B69}} ممکن‌اند. گزارش‌ها \underline{مأموریت} \underline{دشوار}\textsuperscript{\lr{B70}} و \underline{خطاهای} \underline{رایج}\textsuperscript{\lr{B71}} را نشان می‌دهند. \underline{نتیجه}\textsuperscript{\lr{B72}}\faComma{} \underline{تعداد} \underline{تلاش}\textsuperscript{\lr{B73}} و \underline{راهنمایی}\textsuperscript{\lr{B74}} در سوابق ثبت می‌شوند.
+
+\subsubsection{نسخه‌بندی و اعتراض}
+
+\underline{نسخه} \underline{منتشرشده}\textsuperscript{\lr{B75}} مستقیماً تغییر نمی‌کند و \underline{نسخه} \underline{جدید}\textsuperscript{\lr{B76}} نیازمند تأیید است. \underline{نسخه} \underline{مربوط} \underline{به} \underline{هر} \underline{تلاش} \underline{آموزشی}\textsuperscript{\lr{B77}} حفظ می‌شود و اعتبار \underline{فعالیت‌های} \underline{تکمیل‌شده} \underline{و} \underline{تغییرنکرده}\textsuperscript{\lr{B78}} منتقل می‌شود. دانشجو \underline{اعتراض} \underline{به} \underline{نمره} \underline{امتحان}\textsuperscript{\lr{B79}} ثبت می‌کند؛ پس از بررسی مدرس\faComma{} \underline{ارجاع} \underline{اعتراض} \underline{مجدد} \underline{به} \underline{مدیر}\textsuperscript{\lr{B80}} ممکن است. \underline{نمره} \underline{اولیه}\textsuperscript{\lr{B81}}\faComma{} \underline{نمره} \underline{اصلاح‌شده}\textsuperscript{\lr{B82}} و \underline{نتیجه} \underline{بررسی}\textsuperscript{\lr{B83}} نگهداری می‌شوند.
+
+\subsection{فهرست خام و محل استخراج}
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.11\linewidth} >{\raggedleft\arraybackslash}p{0.45\linewidth} >{\raggedleft\arraybackslash}p{0.35\linewidth}}
+\toprule \textbf{شناسه} & \textbf{عبارت استخراج‌شده} & \textbf{محل در متن یا منبع} \\ \midrule \endfirsthead
+\toprule \textbf{شناسه} & \textbf{عبارت استخراج‌شده} & \textbf{محل در متن یا منبع} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont B01} & تأیید & \lr{\fontsize{11}{13}\selectfont R1.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B02} & دانشجو & \lr{\fontsize{11}{13}\selectfont R1.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B03} & مدیر & \lr{\fontsize{11}{13}\selectfont R1.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B04} & نقش & \lr{\fontsize{11}{13}\selectfont R1.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B05} & مدرس & \lr{\fontsize{11}{13}\selectfont R1.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B06} & مسدودکردن & \lr{\fontsize{11}{13}\selectfont R1.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B07} & حساب & \lr{\fontsize{11}{13}\selectfont R1.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B08} & ایجاد دوره & \lr{\fontsize{11}{13}\selectfont R2.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B09} & تأییدشده & \lr{\fontsize{11}{13}\selectfont R2.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B10} & عنوان & \lr{\fontsize{11}{13}\selectfont R2.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B11} & موضوع & \lr{\fontsize{11}{13}\selectfont R2.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B12} & هدف یادگیری & \lr{\fontsize{11}{13}\selectfont R2.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B13} & چند ویدئوی از پیش آماده & \lr{\fontsize{11}{13}\selectfont R2.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B14} & پیش‌نیاز آموزشی دوره & \lr{\fontsize{11}{13}\selectfont R2.4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B15} & لیگ موردنیاز دوره & \lr{\fontsize{11}{13}\selectfont R2.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B16} & حداکثر امتیاز دوره & \lr{\fontsize{11}{13}\selectfont R2.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B17} & حداقل نمره قبولی & \lr{\fontsize{11}{13}\selectfont R2.7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B18} & وزن فعالیت‌ها & \lr{\fontsize{11}{13}\selectfont R2.7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B19} & ثبت‌نام هم‌زمان در چند دوره مجاز & \lr{\fontsize{11}{13}\selectfont R3.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B20} & وضعیت مشاهده ویدئوهای هر دانشجو & \lr{\fontsize{11}{13}\selectfont R3.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B21} & موفقیت در همه تمرین‌ها و مأموریت‌ها & \lr{\fontsize{11}{13}\selectfont R3.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B22} & پیشرفت آموزشی & \lr{\fontsize{11}{13}\selectfont R3.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B23} & امتیاز بازی & \lr{\fontsize{11}{13}\selectfont R3.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B24} & تمرین برای هر ویدئو & \lr{\fontsize{11}{13}\selectfont R4.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B25} & تستی و تشریحی & \lr{\fontsize{11}{13}\selectfont R4.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B26} & پاسخ تشریحی & \lr{\fontsize{11}{13}\selectfont R4.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B27} & عامل هوشمند & \lr{\fontsize{11}{13}\selectfont R4.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B28} & نمره هر پاسخ تشریحی & \lr{\fontsize{11}{13}\selectfont R4.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B29} & سناریو & \lr{\fontsize{11}{13}\selectfont R5.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B30} & معیار ارزیابی مأموریت & \lr{\fontsize{11}{13}\selectfont R5.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B31} & اقدامات یا پاسخ‌های قابل قبول & \lr{\fontsize{11}{13}\selectfont R5.4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B32} & محیط فرضی تعاملی & \lr{\fontsize{11}{13}\selectfont R5.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B33} & تصمیم‌ها و اقدامات دانشجو & \lr{\fontsize{11}{13}\selectfont R5.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B34} & نمره پیشنهادی عامل & \lr{\fontsize{11}{13}\selectfont R5.12} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B35} & بازخورد آموزشی & \lr{\fontsize{11}{13}\selectfont R5.13} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B36} & موقعیت فرضی جدید & \lr{\fontsize{11}{13}\selectfont R5.14} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B37} & بانک سؤال امتحانی & \lr{\fontsize{11}{13}\selectfont R6.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B38} & سؤال تستی و تشریحی & \lr{\fontsize{11}{13}\selectfont R6.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B39} & تلاش & \lr{\fontsize{11}{13}\selectfont R6.15} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B40} & پاسخ & \lr{\fontsize{11}{13}\selectfont R6.15} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B41} & زمان امتحان & \lr{\fontsize{11}{13}\selectfont R6.15} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B42} & سابقه گفت‌وگوهای آموزشی هر دانشجو & \lr{\fontsize{11}{13}\selectfont R7.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B43} & نقاط ضعف & \lr{\fontsize{11}{13}\selectfont R7.4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B44} & قواعد پیشنهاد جبرانی & \lr{\fontsize{11}{13}\selectfont R8.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B45} & تمرین جبرانی & \lr{\fontsize{11}{13}\selectfont R8.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B46} & مهارت یا نوع خطا & \lr{\fontsize{11}{13}\selectfont R8.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B47} & معیار بررسی مجدد مهارت & \lr{\fontsize{11}{13}\selectfont R8.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B48} & مجموع امتیازات دانشجو & \lr{\fontsize{11}{13}\selectfont R9.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B49} & نمره نهایی & \lr{\fontsize{11}{13}\selectfont R9.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B50} & جریمه مصوب & \lr{\fontsize{11}{13}\selectfont R9.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B51} & سابقه تخصیص پاداش & \lr{\fontsize{11}{13}\selectfont R9.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B52} & ۱۰ لیگ دانشجویی & \lr{\fontsize{11}{13}\selectfont R9.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B53} & ارتقا یا تنزل لیگ & \lr{\fontsize{11}{13}\selectfont R9.10} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B54} & بازه‌های ۲۰۰ امتیازی & \lr{\fontsize{11}{13}\selectfont R9.10} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B55} & جدول رتبه‌بندی مستقل & \lr{\fontsize{11}{13}\selectfont R9.12} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B56} & رتبه & \lr{\fontsize{11}{13}\selectfont R9.13} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B57} & مجموع امتیازات دوره‌های هر مدرس & \lr{\fontsize{11}{13}\selectfont R10.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B58} & ارزیابی مثبت و منفی مدرس توسط دانشجو & \lr{\fontsize{11}{13}\selectfont R10.4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B59} & ۱۰ لیگ مستقل مدرسان & \lr{\fontsize{11}{13}\selectfont R10.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B60} & بازه منفی ۱۰ تا مثبت ۱۰ & \lr{\fontsize{11}{13}\selectfont R12.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B61} & یک ارزیابی برای هر دانشجو در هر دوره & \lr{\fontsize{11}{13}\selectfont R12.10} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B62} & تکمیل موفق دوره & \lr{\fontsize{11}{13}\selectfont R11.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B63} & گواهی & \lr{\fontsize{11}{13}\selectfont R11.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B64} & نام دانشجو\faComma{} دوره و مدرس & \lr{\fontsize{11}{13}\selectfont R11.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B65} & کسب امتیاز کامل دوره & \lr{\fontsize{11}{13}\selectfont R11.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B66} & نشان مهارت & \lr{\fontsize{11}{13}\selectfont R11.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B67} & پرسش در بخش پرسش‌وپاسخ دوره & \lr{\fontsize{11}{13}\selectfont R12.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B68} & پاسخ‌گویی مدرس & \lr{\fontsize{11}{13}\selectfont R12.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B69} & نظر کیفیت تدریس & \lr{\fontsize{11}{13}\selectfont R12.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B70} & مأموریت دشوار & \lr{\fontsize{11}{13}\selectfont R13.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B71} & خطاهای رایج & \lr{\fontsize{11}{13}\selectfont R13.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B72} & نتیجه & \lr{\fontsize{11}{13}\selectfont R13.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B73} & تعداد تلاش & \lr{\fontsize{11}{13}\selectfont R13.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B74} & راهنمایی & \lr{\fontsize{11}{13}\selectfont R13.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B75} & نسخه منتشرشده & \lr{\fontsize{11}{13}\selectfont R14.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B76} & نسخه جدید & \lr{\fontsize{11}{13}\selectfont R14.2} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B77} & نسخه مربوط به هر تلاش آموزشی & \lr{\fontsize{11}{13}\selectfont R14.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B78} & فعالیت‌های تکمیل‌شده و تغییرنکرده & \lr{\fontsize{11}{13}\selectfont R14.10} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B79} & اعتراض به نمره امتحان & \lr{\fontsize{11}{13}\selectfont R15.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B80} & ارجاع اعتراض مجدد به مدیر & \lr{\fontsize{11}{13}\selectfont R15.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B81} & نمره اولیه & \lr{\fontsize{11}{13}\selectfont R15.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B82} & نمره اصلاح‌شده & \lr{\fontsize{11}{13}\selectfont R15.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B83} & نتیجه بررسی & \lr{\fontsize{11}{13}\selectfont R15.9} \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\subsection{عبارت‌های تکمیلی پس از پالایش و بازبینی}
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.11\linewidth} >{\raggedleft\arraybackslash}p{0.43\linewidth} >{\raggedleft\arraybackslash}p{0.37\linewidth}}
+\toprule \textbf{شناسه} & \textbf{عبارت تکمیلی} & \textbf{محل در متن یا منبع} \\ \midrule \endfirsthead
+\toprule \textbf{شناسه} & \textbf{عبارت تکمیلی} & \textbf{محل در متن یا منبع} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont B84} & کاربر & \lr{\fontsize{11}{13}\selectfont R1;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B85} & فعالیت آموزشی & \lr{\fontsize{11}{13}\selectfont R3.8,R4,R5,R6;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B86} & امتحان پایانی & \lr{\fontsize{11}{13}\selectfont R6.4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B87} & پیشنهاد تمرین جبرانی & \lr{\fontsize{11}{13}\selectfont R8.6–R8.10} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B88} & بررسی اعتراض & \lr{\fontsize{11}{13}\selectfont R15.5–R15.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B89} & دلیل رد انتشار & \lr{\fontsize{11}{13}\selectfont R2.12} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B90} & بررسی انتشار دوره & \lr{\fontsize{11}{13}\selectfont R2.11,R14.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B91} & راهنمایی استفاده‌شده & \lr{\fontsize{11}{13}\selectfont R13.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B92} & ارزیابی پاسخ و عملکرد & \lr{\fontsize{9}{13}\selectfont R4.5–R4.10,R5.10–R5.13} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B93} & تغییر نمره و دلیل تغییر & \lr{\fontsize{11}{13}\selectfont R6.16,R15.9;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B94} & نسخه فعلی ثبت‌نام & \lr{\fontsize{11}{13}\selectfont R14.4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B95} & انتخاب سؤال در هر تلاش & \lr{\fontsize{11}{13}\selectfont R6.13,R6.15} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B96} & تأیید محیط مأموریت & \lr{\fontsize{11}{13}\selectfont R5.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B97} & گزینه سؤال تستی & \lr{\fontsize{11}{13}\selectfont R4.2,R6.2;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B98} & پیشرفت در مهارت & \lr{\fontsize{11}{13}\selectfont R3.9,R8.9;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B99} & فعالیت متناظر در نسخه دیگر & \lr{\fontsize{11}{13}\selectfont R14.10;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B100} & ویدئوی متناظر در نسخه دیگر & \lr{\fontsize{11}{13}\selectfont R14.10;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B101} & تلاش مأموریت & \lr{\fontsize{11}{13}\selectfont R5.7–R5.14;} پالایش \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B102} & محور آموزشی & \lr{\fontsize{11}{13}\selectfont C1;} تعریف استاد\faComma{} ص۱ \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B103} & گزینه انتخاب‌شده & \lr{\fontsize{11}{13}\selectfont R4.2,R6.2;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B104} & مهارت مورد ارزیابی & \lr{\fontsize{11}{13}\selectfont R5.3,R8.2;} استنباط \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\section{دسته‌بندی نتایج طوفان فکری (\lr{5.4.3})}
+قواعد شکل ۵-۹: ۱-الف اسم مستقل\faComma{} ۱-ب نقش انجمن\faComma{} ۱-ج کلاس انجمنی\faComma{} ۱-د تخصص\faComma{} ۱-هـ ویژگی؛ ۲-الف جزء مستقل\faComma{} ۲-ب ویژگی وابسته\faComma{} ۲-ج نقش؛ ۳ فعل متعدی و انجمن؛ ۴ صفت یا مقدار؛ ۵-الف مقدار عددی ویژگی و ۵-ب چندی؛ ۶-الف مالکیت جزء و ۶-ب مالکیت ویژگی؛ ۷ جزء و کل؛ ۸-الف انجمن و ۸-ب تجمیع در دربرگیری؛ ۹ تعمیم. در جدول\faComma{} حروف لاتین \lr{a} تا \lr{e} به‌ترتیب معادل الف تا هـ هستند. رهنمون ۵-۵ مربوط به حذف مفاهیم فنی است.
+کدهای شکل ۵-۱۰: \lr{C} کلاس\faComma{} \lr{A} ویژگی\faComma{} \lr{V} مقدار\faComma{} \lr{AS} انجمن\faComma{} \lr{AG} تجمیع\faComma{} \lr{AC} کلاس انجمنی\faComma{} \lr{I} وراثت. چندی و نام نقش در جدول روابط آمده‌اند. کلاس‌های انجمنی به صورت کلاس واسط با دو رابطه نمایش داده شده‌اند. نشانه / ویژگی مشتق‌شده و [0..1] ویژگی اختیاری است.
+\subsection{جدول دسته‌بندی کامل}
+
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.09\linewidth} >{\raggedleft\arraybackslash}p{0.24\linewidth} >{\raggedleft\arraybackslash}p{0.5\linewidth} >{\raggedleft\arraybackslash}p{0.09\linewidth}}
+\toprule \textbf{شناسه} & \textbf{عبارت} & \textbf{نتیجه دسته‌بندی} & \textbf{قانون} \\ \midrule \endfirsthead
+\toprule \textbf{شناسه} & \textbf{عبارت} & \textbf{نتیجه دسته‌بندی} & \textbf{قانون} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont B01} & تأیید & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Admin} \lr{\fontsize{11}{13}\selectfont approves} \lr{\fontsize{11}{13}\selectfont Account} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B02} & دانشجو & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Student} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B03} & مدیر & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Admin} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B04} & نقش & \lr{\fontsize{11}{13}\selectfont I:} \lr{\fontsize{11}{13}\selectfont Student,} \lr{\fontsize{11}{13}\selectfont Instructor,} \lr{\fontsize{11}{13}\selectfont Admin} \lr{\fontsize{11}{13}\selectfont specialize} \lr{\fontsize{11}{13}\selectfont User} & \lr{\fontsize{11}{13}\selectfont 1d,9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B05} & مدرس & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Instructor} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B06} & مسدودکردن & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Admin} \lr{\fontsize{11}{13}\selectfont blocks} \lr{\fontsize{11}{13}\selectfont Account} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B07} & حساب & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Account} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B08} & ایجاد دوره & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Course;} \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Instructor} \lr{\fontsize{11}{13}\selectfont creates} \lr{\fontsize{11}{13}\selectfont Course} & \lr{\fontsize{11}{13}\selectfont 1a,3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B09} & تأییدشده & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{11}{13}\selectfont Account.status} = \lr{\fontsize{11}{13}\selectfont Approved} & \lr{\fontsize{11}{13}\selectfont 4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B10} & عنوان & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont CourseVersion.title} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B11} & موضوع & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont CourseVersion.topic} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B12} & هدف یادگیری & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont CourseVersion.learningGoal} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B13} & چند ویدئوی از پیش آماده & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Video;} \lr{\fontsize{11}{13}\selectfont AG:} \lr{\fontsize{9}{13}\selectfont CourseVersion–Video;} \lr{\fontsize{11}{13}\selectfont multiplicity} & \lr{\fontsize{11}{13}\selectfont 1a,5b,7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B14} & پیش‌نیاز آموزشی دوره & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont CourseVersion} \lr{\fontsize{11}{13}\selectfont requires} \lr{\fontsize{11}{13}\selectfont Course} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B15} & لیگ موردنیاز دوره & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont CourseVersion} \lr{\fontsize{11}{13}\selectfont requires} \lr{\fontsize{11}{13}\selectfont League} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B16} & حداکثر امتیاز دوره & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont CourseVersion.maxPoints} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B17} & حداقل نمره قبولی & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont CourseVersion.minPassingGrade} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B18} & وزن فعالیت‌ها & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont CourseVersion.exerciseWeight,} \lr{\fontsize{11}{13}\selectfont missionWeight,} \lr{\fontsize{11}{13}\selectfont examWeight} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B19} & ثبت‌نام هم‌زمان در چند دوره مجاز & \lr{\fontsize{11}{13}\selectfont AC:} \lr{\fontsize{11}{13}\selectfont Enrollment;} \lr{\fontsize{11}{13}\selectfont multiplicity} \lr{\fontsize{11}{13}\selectfont Student–Course} & \lr{\fontsize{11}{13}\selectfont 1c,5b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B20} & وضعیت مشاهده ویدئوهای هر دانشجو & \lr{\fontsize{11}{13}\selectfont AC:} \lr{\fontsize{11}{13}\selectfont VideoProgress;} \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont status} & \lr{\fontsize{11}{13}\selectfont 1c,1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B21} & موفقیت در همه تمرین‌ها و مأموریت‌ها & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{11}{13}\selectfont Attempt.result;} \lr{\fontsize{11}{13}\selectfont DC06} & \lr{\fontsize{11}{13}\selectfont 4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B22} & پیشرفت آموزشی & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Enrollment./progress} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B23} & امتیاز بازی & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Student./totalPoints} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B24} & تمرین برای هر ویدئو & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Exercise;} \lr{\fontsize{11}{13}\selectfont AG:} \lr{\fontsize{11}{13}\selectfont Video–Exercise} & \lr{\fontsize{11}{13}\selectfont 1a,7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B25} & تستی و تشریحی & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{11}{13}\selectfont Question.type} & \lr{\fontsize{11}{13}\selectfont 4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B26} & پاسخ تشریحی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Answer} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B27} & عامل هوشمند & \lr{\fontsize{11}{13}\selectfont Excluded} \lr{\fontsize{11}{13}\selectfont technical} \lr{\fontsize{11}{13}\selectfont engine;} \lr{\fontsize{11}{13}\selectfont Evaluation,} \lr{\fontsize{11}{13}\selectfont Conversation,} \lr{\fontsize{9}{13}\selectfont SimulationEnvironment} \lr{\fontsize{11}{13}\selectfont retain} \lr{\fontsize{11}{13}\selectfont outcomes} & \lr{\fontsize{11}{13}\selectfont G5-5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B28} & نمره هر پاسخ تشریحی & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Evaluation.finalGrade} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B29} & سناریو & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont Mission.scenario} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B30} & معیار ارزیابی مأموریت & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont EvaluationCriterion} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B31} & اقدامات یا پاسخ‌های قابل قبول & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont EvaluationCriterion.acceptableCondition} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B32} & محیط فرضی تعاملی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{9}{13}\selectfont SimulationEnvironment} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B33} & تصمیم‌ها و اقدامات دانشجو & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Decision;} \lr{\fontsize{11}{13}\selectfont AG:} \lr{\fontsize{9}{13}\selectfont MissionAttempt–Decision} & \lr{\fontsize{11}{13}\selectfont 1a,7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B34} & نمره پیشنهادی عامل & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Evaluation.proposedGrade} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B35} & بازخورد آموزشی & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont Evaluation.feedback} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B36} & موقعیت فرضی جدید & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{9}{13}\selectfont SimulationEnvironment} \lr{\fontsize{11}{13}\selectfont (merge} \lr{\fontsize{11}{13}\selectfont B32)} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B37} & بانک سؤال امتحانی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont QuestionBank} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B38} & سؤال تستی و تشریحی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Question;} \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{11}{13}\selectfont Question.type} & \lr{\fontsize{11}{13}\selectfont 1a,4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B39} & تلاش & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Attempt} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B40} & پاسخ & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Answer} \lr{\fontsize{11}{13}\selectfont (merge} \lr{\fontsize{11}{13}\selectfont B26)} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B41} & زمان امتحان & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont Attempt.submittedAt} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B42} & سابقه گفت‌وگوهای آموزشی هر دانشجو & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Conversation,} \lr{\fontsize{11}{13}\selectfont Message;} \lr{\fontsize{11}{13}\selectfont AG:} \lr{\fontsize{9}{13}\selectfont Conversation–Message} & \lr{\fontsize{11}{13}\selectfont 1a,7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B43} & نقاط ضعف & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Weakness} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B44} & قواعد پیشنهاد جبرانی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont RemedialRule} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B45} & تمرین جبرانی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont RemedialExercise} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B46} & مهارت یا نوع خطا & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Skill;} \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont Weakness.errorType} & \lr{\fontsize{11}{13}\selectfont 1a,1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B47} & معیار بررسی مجدد مهارت & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont RemedialRule.reassessmentCriterion} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B48} & مجموع امتیازات دانشجو & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Student./totalPoints} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B49} & نمره نهایی & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Enrollment.finalGrade} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B50} & جریمه مصوب & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont PenaltyRule} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B51} & سابقه تخصیص پاداش & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont PointEvent} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B52} & ۱۰ لیگ دانشجویی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont League;} 10 \lr{\fontsize{11}{13}\selectfont instances} \lr{\fontsize{11}{13}\selectfont of} \lr{\fontsize{11}{13}\selectfont category} \lr{\fontsize{11}{13}\selectfont Student} & \lr{\fontsize{11}{13}\selectfont 1a,5b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B53} & ارتقا یا تنزل لیگ & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont League–Student;} \lr{\fontsize{11}{13}\selectfont derived} \lr{\fontsize{11}{13}\selectfont membership} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B54} & بازه‌های ۲۰۰ امتیازی & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{11}{13}\selectfont League} \lr{\fontsize{11}{13}\selectfont bounds} \lr{\fontsize{11}{13}\selectfont step} 200 & \lr{\fontsize{11}{13}\selectfont 5a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B55} & جدول رتبه‌بندی مستقل & \lr{\fontsize{11}{13}\selectfont Derived} \lr{\fontsize{11}{13}\selectfont view} \lr{\fontsize{11}{13}\selectfont of} \lr{\fontsize{11}{13}\selectfont League} \lr{\fontsize{11}{13}\selectfont members} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B56} & رتبه & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont Student./rank,} \lr{\fontsize{11}{13}\selectfont Instructor./rank} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B57} & مجموع امتیازات دوره‌های هر مدرس & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Instructor./earnedPoints} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B58} & ارزیابی مثبت و منفی مدرس توسط دانشجو & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont TeachingReview} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B59} & ۱۰ لیگ مستقل مدرسان & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{11}{13}\selectfont League.category;} 10 \lr{\fontsize{11}{13}\selectfont instances} & \lr{\fontsize{11}{13}\selectfont 4,5b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B60} & بازه منفی ۱۰ تا مثبت ۱۰ & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{9}{13}\selectfont TeachingReview.score} \lr{\fontsize{11}{13}\selectfont in} [-10,10] & \lr{\fontsize{11}{13}\selectfont 5a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B61} & یک ارزیابی برای هر دانشجو در هر دوره & \lr{\fontsize{11}{13}\selectfont Multiplicity} \lr{\fontsize{9}{13}\selectfont Enrollment–TeachingReview:} 1, 0..1 & \lr{\fontsize{11}{13}\selectfont 5b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B62} & تکمیل موفق دوره & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{11}{13}\selectfont Enrollment.status} = \lr{\fontsize{11}{13}\selectfont Completed} & \lr{\fontsize{11}{13}\selectfont 4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B63} & گواهی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Certificate} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B64} & نام دانشجو\faComma{} دوره و مدرس & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Certificate.studentName,} \lr{\fontsize{11}{13}\selectfont courseTitle,} \lr{\fontsize{11}{13}\selectfont instructorName} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B65} & کسب امتیاز کامل دوره & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{11}{13}\selectfont earnedPoints} = \lr{\fontsize{11}{13}\selectfont maxPoints;} \lr{\fontsize{11}{13}\selectfont DC21} & \lr{\fontsize{11}{13}\selectfont 5a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B66} & نشان مهارت & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Badge} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B67} & پرسش در بخش پرسش‌وپاسخ دوره & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont CourseQuestion} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B68} & پاسخ‌گویی مدرس & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont CourseReply;} \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Instructor} \lr{\fontsize{11}{13}\selectfont writes} \lr{\fontsize{11}{13}\selectfont CourseReply} & \lr{\fontsize{11}{13}\selectfont 1a,3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B69} & نظر کیفیت تدریس & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont TeachingReview.comment} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B70} & مأموریت دشوار & \lr{\fontsize{11}{13}\selectfont Derived} \lr{\fontsize{11}{13}\selectfont indicator} \lr{\fontsize{11}{13}\selectfont from} \lr{\fontsize{11}{13}\selectfont Attempt} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B71} & خطاهای رایج & \lr{\fontsize{11}{13}\selectfont Derived} \lr{\fontsize{11}{13}\selectfont indicator} \lr{\fontsize{11}{13}\selectfont from} \lr{\fontsize{11}{13}\selectfont Weakness} \lr{\fontsize{11}{13}\selectfont and} \lr{\fontsize{11}{13}\selectfont Evaluation} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B72} & نتیجه & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{11}{13}\selectfont Attempt.result} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B73} & تعداد تلاش & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont Attempt.attemptNumber;} \lr{\fontsize{11}{13}\selectfont derived} \lr{\fontsize{11}{13}\selectfont count} & \lr{\fontsize{11}{13}\selectfont 5a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B74} & راهنمایی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Hint} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B75} & نسخه منتشرشده & \lr{\fontsize{11}{13}\selectfont V:} \lr{\fontsize{9}{13}\selectfont CourseVersion.publicationStatus} & \lr{\fontsize{11}{13}\selectfont 4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B76} & نسخه جدید & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont CourseVersion} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B77} & نسخه مربوط به هر تلاش آموزشی & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{9}{13}\selectfont Attempt–CourseVersion} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B78} & فعالیت‌های تکمیل‌شده و تغییرنکرده & \lr{\fontsize{11}{13}\selectfont Constraint} \lr{\fontsize{11}{13}\selectfont on} \lr{\fontsize{11}{13}\selectfont corresponding} \lr{\fontsize{11}{13}\selectfont content;} \lr{\fontsize{11}{13}\selectfont DC23} & \lr{\fontsize{11}{13}\selectfont 4} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B79} & اعتراض به نمره امتحان & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Appeal} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B80} & ارجاع اعتراض مجدد به مدیر & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Admin} \lr{\fontsize{11}{13}\selectfont reviews} \lr{\fontsize{11}{13}\selectfont AppealReview} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B81} & نمره اولیه & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont AppealReview.previousGrade} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B82} & نمره اصلاح‌شده & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont AppealReview.revisedGrade} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B83} & نتیجه بررسی & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont AppealReview.decision} & \lr{\fontsize{11}{13}\selectfont 1e} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B84} & کاربر & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont User;} \lr{\fontsize{11}{13}\selectfont generalization} & \lr{\fontsize{11}{13}\selectfont 9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B85} & فعالیت آموزشی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont LearningActivity;} \lr{\fontsize{11}{13}\selectfont generalization} & \lr{\fontsize{11}{13}\selectfont 9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B86} & امتحان پایانی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Exam;} \lr{\fontsize{11}{13}\selectfont I:} \lr{\fontsize{11}{13}\selectfont Exam} \lr{\fontsize{11}{13}\selectfont specializes} \lr{\fontsize{11}{13}\selectfont LearningActivity} & \lr{\fontsize{11}{13}\selectfont 1a,9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B87} & پیشنهاد تمرین جبرانی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{9}{13}\selectfont RemedialRecommendation} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B88} & بررسی اعتراض & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont AppealReview} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B89} & دلیل رد انتشار & \lr{\fontsize{11}{13}\selectfont A:} \lr{\fontsize{9}{13}\selectfont PublicationReview.reason} & \lr{\fontsize{11}{13}\selectfont 2b} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B90} & بررسی انتشار دوره & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont PublicationReview} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B91} & راهنمایی استفاده‌شده & \lr{\fontsize{11}{13}\selectfont AC:} \lr{\fontsize{11}{13}\selectfont HintUsage} & \lr{\fontsize{11}{13}\selectfont 1c} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B92} & ارزیابی پاسخ و عملکرد & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Evaluation} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B93} & تغییر نمره و دلیل تغییر & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont GradeRevision} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B94} & نسخه فعلی ثبت‌نام & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{9}{13}\selectfont CourseVersion–Enrollment} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B95} & انتخاب سؤال در هر تلاش & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{9}{13}\selectfont Attempt–Answer–Question} & \lr{\fontsize{11}{13}\selectfont 3,8a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B96} & تأیید محیط مأموریت & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Instructor} \lr{\fontsize{11}{13}\selectfont approves} \lr{\fontsize{9}{13}\selectfont SimulationEnvironment} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B97} & گزینه سؤال تستی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont AnswerOption} & \lr{\fontsize{11}{13}\selectfont 1a} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B98} & پیشرفت در مهارت & \lr{\fontsize{11}{13}\selectfont AC:} \lr{\fontsize{11}{13}\selectfont SkillProgress} & \lr{\fontsize{11}{13}\selectfont 1c} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B99} & فعالیت متناظر در نسخه دیگر & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont LearningActivity} \lr{\fontsize{11}{13}\selectfont correspondsTo} \lr{\fontsize{11}{13}\selectfont LearningActivity} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B100} & ویدئوی متناظر در نسخه دیگر & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Video} \lr{\fontsize{11}{13}\selectfont correspondsTo} \lr{\fontsize{11}{13}\selectfont Video} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B101} & تلاش مأموریت & \lr{\fontsize{11}{13}\selectfont C,I:} \lr{\fontsize{11}{13}\selectfont MissionAttempt} \lr{\fontsize{11}{13}\selectfont specializes} \lr{\fontsize{11}{13}\selectfont Attempt} & \lr{\fontsize{11}{13}\selectfont 9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B102} & محور آموزشی & \lr{\fontsize{11}{13}\selectfont C:} \lr{\fontsize{11}{13}\selectfont Topic;} \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Topic–CourseVersion} & \lr{\fontsize{11}{13}\selectfont 1a,3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B103} & گزینه انتخاب‌شده & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{11}{13}\selectfont Answer–AnswerOption} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont B104} & مهارت مورد ارزیابی & \lr{\fontsize{11}{13}\selectfont AS:} \lr{\fontsize{9}{13}\selectfont EvaluationCriterion–Skill} & \lr{\fontsize{11}{13}\selectfont 3} \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\subsection{حذف\faComma{} ادغام و استنباط}
+
+عامل هوشمند به‌عنوان موتور فنی\faComma{} پایگاه داده\faComma{} واسط گرافیکی\faComma{} کنترلر و \lr{API} حذف شده‌اند؛ آثار آموزشی عامل در ارزیابی\faComma{} گفت‌وگو\faComma{} محیط و پیشنهاد جبرانی حفظ شده‌اند. رتبه\faComma{} جدول رتبه‌بندی و گزارش‌های آماری از اطلاعات موجود مشتق می‌شوند. سناریو و بازخورد ویژگی هستند. موقعیت جدید با محیط فرضی و پاسخ تشریحی با پاسخ ادغام شدند. \lr{PointEvent} رویداد کسب‌وکار و نه گزارش تراکنش فنی است. کلاس \lr{Topic} برای سه محور صریح استاد افزوده شد و گزینه پاسخ و ارتباط مهارت با معیار ارزیابی\faComma{} استنباط تکمیلی‌اند.
+تفکیک دوره از نسخه\faComma{} ثبت‌نام از دانشجو\faComma{} تلاش از فعالیت\faComma{} ارزیابی از تلاش و اعتراض از مرحله بررسی\faComma{} برای حفظ سابقه و تمایز مفاهیم انتخاب شده است. این‌ها تصمیم مدل‌سازی‌اند\faComma{} نه تصمیم پیاده‌سازی.
+\subsection{واژه‌نامه کلاس‌ها و ویژگی‌ها}
+
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.22\linewidth} >{\raggedleft\arraybackslash}p{0.19\linewidth} >{\raggedleft\arraybackslash}p{0.34\linewidth} >{\raggedleft\arraybackslash}p{0.17\linewidth}}
+\toprule \textbf{کلاس} & \textbf{تعریف کوتاه} & \textbf{ویژگی‌ها} & \textbf{منشأ} \\ \midrule \endfirsthead
+\toprule \textbf{کلاس} & \textbf{تعریف کوتاه} & \textbf{ویژگی‌ها} & \textbf{منشأ} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont User} & کاربر & \lr{\fontsize{11}{13}\selectfont name : String} & \lr{\fontsize{11}{13}\selectfont B84} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Student} & دانشجو & \lr{\fontsize{9}{13}\selectfont /totalPoints : Decimal}\newline \lr{\fontsize{9}{13}\selectfont /rank : Integer [0..1]} & \lr{\fontsize{11}{13}\selectfont B02,B48,B56} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Instructor} & مدرس & \lr{\fontsize{9}{13}\selectfont /earnedPoints : Decimal}\newline \lr{\fontsize{9}{13}\selectfont /totalPoints : Decimal}\newline \lr{\fontsize{9}{13}\selectfont /rank : Integer [0..1]} & \lr{\fontsize{11}{13}\selectfont B05,B57,B56} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Admin} & مدیر & ویژگی متمایز ندارد؛ ویژگی‌های موروثی و روابط آن را مشخص می‌کنند. & \lr{\fontsize{11}{13}\selectfont B03} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Account} & حساب & \lr{\fontsize{11}{13}\selectfont status : String} & \lr{\fontsize{11}{13}\selectfont B07,B09} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Course} & دوره & \lr{\fontsize{9}{13}\selectfont courseNumber : String}\newline \lr{\fontsize{11}{13}\selectfont isActive : Boolean} & \lr{\fontsize{11}{13}\selectfont B08,B76,R14.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont CourseVersion} & نسخه دوره & \lr{\fontsize{9}{13}\selectfont versionNumber : Integer}\newline \lr{\fontsize{11}{13}\selectfont title : String}\newline \lr{\fontsize{11}{13}\selectfont topic : String}\newline \lr{\fontsize{9}{13}\selectfont learningGoal : String}\newline \lr{\fontsize{9}{13}\selectfont publicationStatus : String}\newline \lr{\fontsize{11}{13}\selectfont maxPoints : Decimal}\newline \lr{\fontsize{9}{13}\selectfont minPassingGrade : Decimal}\newline \lr{\fontsize{9}{13}\selectfont exerciseWeight : Decimal}\newline \lr{\fontsize{9}{13}\selectfont missionWeight : Decimal}\newline \lr{\fontsize{9}{13}\selectfont examWeight : Decimal} & \lr{\fontsize{11}{13}\selectfont B10–B18,B75–B77} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont PublicationReview} & بررسی انتشار & \lr{\fontsize{11}{13}\selectfont decision : String}\newline \lr{\fontsize{9}{13}\selectfont reason : String [0..1]}\newline \lr{\fontsize{9}{13}\selectfont reviewedAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B89,B90} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Enrollment} & ثبت‌نام & \lr{\fontsize{9}{13}\selectfont enrolledAt : DateTime}\newline \lr{\fontsize{11}{13}\selectfont status : String}\newline \lr{\fontsize{9}{13}\selectfont finalGrade : Decimal [0..1]}\newline \lr{\fontsize{9}{13}\selectfont earnedPoints : Decimal}\newline \lr{\fontsize{11}{13}\selectfont /progress : Decimal} & \lr{\fontsize{9}{13}\selectfont B19,B22,B49,B62} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Video} & ویدئو & \lr{\fontsize{11}{13}\selectfont title : String}\newline \lr{\fontsize{11}{13}\selectfont duration : Integer} & \lr{\fontsize{11}{13}\selectfont B13;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont VideoProgress} & پیشرفت مشاهده & \lr{\fontsize{11}{13}\selectfont status : String}\newline \lr{\fontsize{9}{13}\selectfont completedAt : DateTime [0..1]} & \lr{\fontsize{11}{13}\selectfont B20} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont LearningActivity} & فعالیت آموزشی & \lr{\fontsize{11}{13}\selectfont title : String}\newline \lr{\fontsize{9}{13}\selectfont passingGrade : Decimal} & \lr{\fontsize{11}{13}\selectfont B85,B17,B30} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Exercise} & تمرین & ویژگی متمایز ندارد؛ ویژگی‌های موروثی و روابط آن را مشخص می‌کنند. & \lr{\fontsize{11}{13}\selectfont B24} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Exam} & امتحان & \lr{\fontsize{9}{13}\selectfont minPassingGrade : Decimal} & \lr{\fontsize{11}{13}\selectfont B86,R6.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Mission} & مأموریت & \lr{\fontsize{11}{13}\selectfont scenario : String}\newline \lr{\fontsize{9}{13}\selectfont learningGoal : String} & \lr{\fontsize{11}{13}\selectfont B29,B30} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont RemedialExercise} & تمرین جبرانی & \lr{\fontsize{9}{13}\selectfont instructions : String} & \lr{\fontsize{11}{13}\selectfont B45} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont QuestionBank} & بانک سؤال & \lr{\fontsize{11}{13}\selectfont title : String} & \lr{\fontsize{11}{13}\selectfont B37} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Question} & سؤال & \lr{\fontsize{11}{13}\selectfont text : String}\newline \lr{\fontsize{11}{13}\selectfont type : String}\newline \lr{\fontsize{11}{13}\selectfont maxGrade : Decimal}\newline \lr{\fontsize{9}{13}\selectfont acceptableAnswer : String [0..1]} & \lr{\fontsize{11}{13}\selectfont B38,B31} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont AnswerOption} & گزینه پاسخ & \lr{\fontsize{11}{13}\selectfont text : String}\newline \lr{\fontsize{11}{13}\selectfont isCorrect : Boolean} & \lr{\fontsize{11}{13}\selectfont B97} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont EvaluationCriterion} & معیار ارزیابی & \lr{\fontsize{9}{13}\selectfont description : String}\newline \lr{\fontsize{9}{13}\selectfont acceptableCondition : String}\newline \lr{\fontsize{11}{13}\selectfont weight : Decimal} & \lr{\fontsize{11}{13}\selectfont B30,B31} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Attempt} & تلاش & \lr{\fontsize{9}{13}\selectfont attemptNumber : Integer}\newline \lr{\fontsize{9}{13}\selectfont submittedAt : DateTime [0..1]}\newline \lr{\fontsize{9}{13}\selectfont finalGrade : Decimal [0..1]}\newline \lr{\fontsize{9}{13}\selectfont result : String [0..1]}\newline \lr{\fontsize{11}{13}\selectfont status : String} & \lr{\fontsize{9}{13}\selectfont B39,B41,B72,B73} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont MissionAttempt} & تلاش مأموریت & ویژگی متمایز ندارد؛ ویژگی‌های موروثی و روابط آن را مشخص می‌کنند. & \lr{\fontsize{11}{13}\selectfont B101} \\ \addlinespace[2pt]
+\lr{\fontsize{9}{13}\selectfont SimulationEnvironment} & محیط فرضی & \lr{\fontsize{9}{13}\selectfont description : String}\newline \lr{\fontsize{9}{13}\selectfont approvalStatus : String} & \lr{\fontsize{11}{13}\selectfont B32,B36,B96} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Decision} & تصمیم & \lr{\fontsize{9}{13}\selectfont sequenceNumber : Integer}\newline \lr{\fontsize{11}{13}\selectfont action : String}\newline \lr{\fontsize{9}{13}\selectfont explanation : String [0..1]} & \lr{\fontsize{11}{13}\selectfont B33} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Answer} & پاسخ & \lr{\fontsize{9}{13}\selectfont response : String [0..1]} & \lr{\fontsize{11}{13}\selectfont B26,B40} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Evaluation} & ارزیابی & \lr{\fontsize{9}{13}\selectfont proposedGrade : Decimal [0..1]}\newline \lr{\fontsize{9}{13}\selectfont finalGrade : Decimal [0..1]}\newline \lr{\fontsize{11}{13}\selectfont feedback : String}\newline \lr{\fontsize{11}{13}\selectfont status : String} & \lr{\fontsize{9}{13}\selectfont B28,B34,B35,B92} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont GradeRevision} & اصلاح نمره & \lr{\fontsize{9}{13}\selectfont previousGrade : Decimal}\newline \lr{\fontsize{9}{13}\selectfont revisedGrade : Decimal}\newline \lr{\fontsize{11}{13}\selectfont reason : String}\newline \lr{\fontsize{9}{13}\selectfont revisedAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B93,B81,B82} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Hint} & راهنمایی & \lr{\fontsize{11}{13}\selectfont content : String} & \lr{\fontsize{11}{13}\selectfont B74} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont HintUsage} & استفاده از راهنمایی & \lr{\fontsize{11}{13}\selectfont usedAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B91} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Conversation} & گفت‌وگو & \lr{\fontsize{9}{13}\selectfont startedAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B42} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Message} & پیام & \lr{\fontsize{11}{13}\selectfont content : String}\newline \lr{\fontsize{11}{13}\selectfont senderType : String}\newline \lr{\fontsize{11}{13}\selectfont sentAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B42} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Skill} & مهارت & \lr{\fontsize{11}{13}\selectfont name : String}\newline \lr{\fontsize{9}{13}\selectfont description : String} & \lr{\fontsize{11}{13}\selectfont B46} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont SkillProgress} & پیشرفت مهارتی & \lr{\fontsize{11}{13}\selectfont status : String}\newline \lr{\fontsize{9}{13}\selectfont lastAssessedAt : DateTime [0..1]} & \lr{\fontsize{11}{13}\selectfont B98} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Weakness} & نقطه ضعف & \lr{\fontsize{11}{13}\selectfont errorType : String}\newline \lr{\fontsize{9}{13}\selectfont occurrenceCount : Integer}\newline \lr{\fontsize{11}{13}\selectfont status : String} & \lr{\fontsize{11}{13}\selectfont B43,B46} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont RemedialRule} & قاعده جبرانی & \lr{\fontsize{9}{13}\selectfont triggerCondition : String}\newline \lr{\fontsize{9}{13}\selectfont reassessmentCriterion : String} & \lr{\fontsize{11}{13}\selectfont B44,B47} \\ \addlinespace[2pt]
+\lr{\fontsize{9}{13}\selectfont RemedialRecommendation} & پیشنهاد جبرانی & \lr{\fontsize{9}{13}\selectfont offeredAt : DateTime}\newline \lr{\fontsize{11}{13}\selectfont status : String} & \lr{\fontsize{11}{13}\selectfont B87} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont League} & لیگ & \lr{\fontsize{11}{13}\selectfont level : Integer}\newline \lr{\fontsize{11}{13}\selectfont category : String}\newline \lr{\fontsize{11}{13}\selectfont minPoints : Decimal}\newline \lr{\fontsize{9}{13}\selectfont maxPoints : Decimal [0..1]} & \lr{\fontsize{11}{13}\selectfont B52,B54,B59} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont PenaltyRule} & قاعده جریمه & \lr{\fontsize{9}{13}\selectfont activityType : String}\newline \lr{\fontsize{9}{13}\selectfont penaltyAmount : Decimal} & \lr{\fontsize{11}{13}\selectfont B50} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont PointEvent} & رویداد امتیاز & \lr{\fontsize{11}{13}\selectfont eventType : String}\newline \lr{\fontsize{11}{13}\selectfont amount : Decimal}\newline \lr{\fontsize{9}{13}\selectfont occurredAt : DateTime}\newline \lr{\fontsize{11}{13}\selectfont reason : String} & \lr{\fontsize{11}{13}\selectfont B51,B53,R9.21} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont TeachingReview} & ارزیابی تدریس & \lr{\fontsize{11}{13}\selectfont score : Decimal}\newline \lr{\fontsize{9}{13}\selectfont comment : String [0..1]}\newline \lr{\fontsize{9}{13}\selectfont submittedAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B58,B60,B69} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Certificate} & گواهی & \lr{\fontsize{11}{13}\selectfont issuedAt : DateTime}\newline \lr{\fontsize{9}{13}\selectfont studentName : String}\newline \lr{\fontsize{9}{13}\selectfont courseTitle : String}\newline \lr{\fontsize{9}{13}\selectfont instructorName : String}\newline \lr{\fontsize{11}{13}\selectfont status : String} & \lr{\fontsize{11}{13}\selectfont B63,B64} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Badge} & نشان مهارت & \lr{\fontsize{9}{13}\selectfont awardedAt : DateTime}\newline \lr{\fontsize{11}{13}\selectfont status : String} & \lr{\fontsize{11}{13}\selectfont B66} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont CourseQuestion} & پرسش دوره & \lr{\fontsize{11}{13}\selectfont text : String}\newline \lr{\fontsize{9}{13}\selectfont submittedAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B67} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont CourseReply} & پاسخ مدرس & \lr{\fontsize{11}{13}\selectfont text : String}\newline \lr{\fontsize{9}{13}\selectfont submittedAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B68} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Appeal} & اعتراض & \lr{\fontsize{11}{13}\selectfont reason : String}\newline \lr{\fontsize{9}{13}\selectfont submittedAt : DateTime}\newline \lr{\fontsize{11}{13}\selectfont status : String} & \lr{\fontsize{11}{13}\selectfont B79} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont AppealReview} & بررسی اعتراض & \lr{\fontsize{9}{13}\selectfont reviewLevel : Integer}\newline \lr{\fontsize{11}{13}\selectfont decision : String}\newline \lr{\fontsize{9}{13}\selectfont previousGrade : Decimal}\newline \lr{\fontsize{9}{13}\selectfont revisedGrade : Decimal [0..1]}\newline \lr{\fontsize{9}{13}\selectfont explanation : String}\newline \lr{\fontsize{9}{13}\selectfont reviewedAt : DateTime} & \lr{\fontsize{11}{13}\selectfont B80–B83,B88} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont Topic} & محور آموزشی & \lr{\fontsize{11}{13}\selectfont name : String} & \lr{\fontsize{11}{13}\selectfont B102} \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\subsection{روابط\faComma{} چندی و نقش‌ها}
+
+در جدول\faComma{} عدد سمت اول تعداد اشیای کلاس اول برای یک نمونه از کلاس دوم است و برعکس. وراثت چندی ندارد. نام نقش‌ها پیشنهادی هستند؛ نام نقش در جدول برای هر دو انتهای رابطه مشخص شده است. رابطه تجمیع با لوزی توخالی سمت کل نمایش داده می‌شود. روابط خودارجاع نسخه‌ها تنها برای محتواهای متناظر در نسخه‌های همان دوره مجاز هستند. چندی‌های وابسته به وضعیت انتشار در قیود آمده‌اند.
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.22\linewidth} >{\raggedleft\arraybackslash}p{0.26\linewidth} >{\raggedleft\arraybackslash}p{0.26\linewidth} >{\raggedleft\arraybackslash}p{0.17\linewidth}}
+\toprule \textbf{رابطه و نوع} & \textbf{کلاس اول / نقش / چندی} & \textbf{کلاس دوم / نقش / چندی} & \textbf{منشأ} \\ \midrule \endfirsthead
+\toprule \textbf{رابطه و نوع} & \textbf{کلاس اول / نقش / چندی} & \textbf{کلاس دوم / نقش / چندی} & \textbf{منشأ} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont is-a} / \lr{\fontsize{11}{13}\selectfont I} & \lr{\fontsize{11}{13}\selectfont User} & \lr{\fontsize{11}{13}\selectfont Student} & \lr{\fontsize{11}{13}\selectfont B02,B84} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont is-a} / \lr{\fontsize{11}{13}\selectfont I} & \lr{\fontsize{11}{13}\selectfont User} & \lr{\fontsize{11}{13}\selectfont Instructor} & \lr{\fontsize{11}{13}\selectfont B05,B84} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont is-a} / \lr{\fontsize{11}{13}\selectfont I} & \lr{\fontsize{11}{13}\selectfont User} & \lr{\fontsize{11}{13}\selectfont Admin} & \lr{\fontsize{11}{13}\selectfont B03,B84} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont owns} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont User} / \lr{\fontsize{11}{13}\selectfont user} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Account} / \lr{\fontsize{11}{13}\selectfont account} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont B07;} \lr{\fontsize{11}{13}\selectfont DA01} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont approves} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Admin} / \lr{\fontsize{11}{13}\selectfont admin} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Account} / \lr{\fontsize{11}{13}\selectfont account} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B01} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont blocks} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Admin} / \lr{\fontsize{11}{13}\selectfont admin} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Account} / \lr{\fontsize{11}{13}\selectfont account} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B06} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont creates} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Instructor} / \lr{\fontsize{11}{13}\selectfont instructor} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Course} / \lr{\fontsize{11}{13}\selectfont course} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B08;} \lr{\fontsize{11}{13}\selectfont DA02} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont versions} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont Course} / \lr{\fontsize{11}{13}\selectfont course} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1..*} & \lr{\fontsize{11}{13}\selectfont B76} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont requires} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont dependentVersion} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont Course} / \lr{\fontsize{11}{13}\selectfont prerequisiteCourse} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B14} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont receives} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont PublicationReview} / \lr{\fontsize{11}{13}\selectfont publicationReview} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B90} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont reviews} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Admin} / \lr{\fontsize{11}{13}\selectfont admin} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont PublicationReview} / \lr{\fontsize{11}{13}\selectfont publicationReview} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B90} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont registers} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Student} / \lr{\fontsize{11}{13}\selectfont student} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B19} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont includes} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Course} / \lr{\fontsize{11}{13}\selectfont course} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B19} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont current} \lr{\fontsize{11}{13}\selectfont version} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B94} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont covers} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Topic} / \lr{\fontsize{11}{13}\selectfont topic} / \lr{\fontsize{11}{13}\selectfont 1..*} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B102;} \lr{\fontsize{11}{13}\selectfont DA13} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont is-a} / \lr{\fontsize{11}{13}\selectfont I} & \lr{\fontsize{11}{13}\selectfont LearningActivity} & \lr{\fontsize{11}{13}\selectfont Exercise} & \lr{\fontsize{11}{13}\selectfont B85,B24} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont is-a} / \lr{\fontsize{11}{13}\selectfont I} & \lr{\fontsize{11}{13}\selectfont LearningActivity} & \lr{\fontsize{11}{13}\selectfont Exam} & \lr{\fontsize{11}{13}\selectfont B85,B86} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont is-a} / \lr{\fontsize{11}{13}\selectfont I} & \lr{\fontsize{11}{13}\selectfont LearningActivity} & \lr{\fontsize{11}{13}\selectfont Mission} & \lr{\fontsize{11}{13}\selectfont B85,B29} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont is-a} / \lr{\fontsize{11}{13}\selectfont I} & \lr{\fontsize{11}{13}\selectfont LearningActivity} & \lr{\fontsize{11}{13}\selectfont RemedialExercise} & \lr{\fontsize{11}{13}\selectfont B85,B45} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont contains} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Video} / \lr{\fontsize{11}{13}\selectfont video} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B13} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont defines} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont LearningActivity} / \lr{\fontsize{11}{13}\selectfont learningActivity} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B85} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont contains} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont Video} / \lr{\fontsize{11}{13}\selectfont video} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Exercise} / \lr{\fontsize{11}{13}\selectfont exercise} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B24} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont records} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont VideoProgress} / \lr{\fontsize{11}{13}\selectfont videoProgress} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B20} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont tracked} \lr{\fontsize{11}{13}\selectfont for} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Video} / \lr{\fontsize{11}{13}\selectfont video} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont VideoProgress} / \lr{\fontsize{11}{13}\selectfont videoProgress} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B20} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont owns} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont QuestionBank} / \lr{\fontsize{11}{13}\selectfont questionBank} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont B37} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont contains} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont QuestionBank} / \lr{\fontsize{11}{13}\selectfont questionBank} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Question} / \lr{\fontsize{11}{13}\selectfont question} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B37,DR01} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont uses} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Exam} / \lr{\fontsize{11}{13}\selectfont exam} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont QuestionBank} / \lr{\fontsize{11}{13}\selectfont questionBank} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont B37;} \lr{\fontsize{11}{13}\selectfont DC30} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont includes} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Exercise} / \lr{\fontsize{11}{13}\selectfont exercise} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Question} / \lr{\fontsize{11}{13}\selectfont question} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B24,B25;} \lr{\fontsize{11}{13}\selectfont DC30} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont evaluated} \lr{\fontsize{11}{13}\selectfont by} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont LearningActivity} / \lr{\fontsize{11}{13}\selectfont learningActivity} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont EvaluationCriterion} / \lr{\fontsize{11}{13}\selectfont evaluationCriterion} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B30} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont specific} \lr{\fontsize{11}{13}\selectfont criterion} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Question} / \lr{\fontsize{11}{13}\selectfont question} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont EvaluationCriterion} / \lr{\fontsize{11}{13}\selectfont evaluationCriterion} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B30} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont options} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont Question} / \lr{\fontsize{11}{13}\selectfont question} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont AnswerOption} / \lr{\fontsize{11}{13}\selectfont answerOption} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B97} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont corresponds} \lr{\fontsize{11}{13}\selectfont to} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont LearningActivity} / \lr{\fontsize{11}{13}\selectfont olderActivity} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont LearningActivity} / \lr{\fontsize{11}{13}\selectfont newerActivity} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B99} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont corresponds} \lr{\fontsize{11}{13}\selectfont to} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Video} / \lr{\fontsize{11}{13}\selectfont olderVideo} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont Video} / \lr{\fontsize{11}{13}\selectfont newerVideo} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B100} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont is-a} / \lr{\fontsize{11}{13}\selectfont I} & \lr{\fontsize{11}{13}\selectfont Attempt} & \lr{\fontsize{11}{13}\selectfont MissionAttempt} & \lr{\fontsize{11}{13}\selectfont B101} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont makes} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B39} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont original} \lr{\fontsize{11}{13}\selectfont version} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B77} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont attempts} \lr{\fontsize{11}{13}\selectfont of} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont LearningActivity} / \lr{\fontsize{11}{13}\selectfont learningActivity} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B39,B85} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont has} \lr{\fontsize{11}{13}\selectfont variants} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Mission} / \lr{\fontsize{11}{13}\selectfont mission} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{9}{13}\selectfont SimulationEnvironment} / \lr{\fontsize{9}{13}\selectfont simulationEnvironment} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B32,B36} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont approves} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Instructor} / \lr{\fontsize{11}{13}\selectfont instructor} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{9}{13}\selectfont SimulationEnvironment} / \lr{\fontsize{9}{13}\selectfont simulationEnvironment} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B96} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont uses} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{9}{13}\selectfont SimulationEnvironment} / \lr{\fontsize{9}{13}\selectfont simulationEnvironment} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont MissionAttempt} / \lr{\fontsize{11}{13}\selectfont missionAttempt} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B32,B101} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont contains} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont MissionAttempt} / \lr{\fontsize{11}{13}\selectfont missionAttempt} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Decision} / \lr{\fontsize{11}{13}\selectfont decision} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B33} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont contains} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Answer} / \lr{\fontsize{11}{13}\selectfont answer} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B40,B95} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont answered} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Question} / \lr{\fontsize{11}{13}\selectfont question} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Answer} / \lr{\fontsize{11}{13}\selectfont answer} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B40} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont selected} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont AnswerOption} / \lr{\fontsize{11}{13}\selectfont answerOption} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont Answer} / \lr{\fontsize{11}{13}\selectfont answer} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B103} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont evaluated} \lr{\fontsize{11}{13}\selectfont by} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Answer} / \lr{\fontsize{11}{13}\selectfont answer} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Evaluation} / \lr{\fontsize{11}{13}\selectfont evaluation} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont B28,B92} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont evaluated} \lr{\fontsize{11}{13}\selectfont by} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont MissionAttempt} / \lr{\fontsize{11}{13}\selectfont missionAttempt} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Evaluation} / \lr{\fontsize{11}{13}\selectfont evaluation} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont B34,B92} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont finalizes} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Instructor} / \lr{\fontsize{11}{13}\selectfont instructor} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Evaluation} / \lr{\fontsize{11}{13}\selectfont evaluation} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B28,B34} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont grade} \lr{\fontsize{11}{13}\selectfont history} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont GradeRevision} / \lr{\fontsize{11}{13}\selectfont gradeRevision} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B93} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont concerns} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Evaluation} / \lr{\fontsize{11}{13}\selectfont evaluation} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont GradeRevision} / \lr{\fontsize{11}{13}\selectfont gradeRevision} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B93} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont provides} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont Mission} / \lr{\fontsize{11}{13}\selectfont mission} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Hint} / \lr{\fontsize{11}{13}\selectfont hint} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B74} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont uses} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont HintUsage} / \lr{\fontsize{11}{13}\selectfont hintUsage} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B91} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont usage} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Hint} / \lr{\fontsize{11}{13}\selectfont hint} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont HintUsage} / \lr{\fontsize{11}{13}\selectfont hintUsage} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B91} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont participates} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Student} / \lr{\fontsize{11}{13}\selectfont student} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Conversation} / \lr{\fontsize{11}{13}\selectfont conversation} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B42} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont contains} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont Conversation} / \lr{\fontsize{11}{13}\selectfont conversation} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Message} / \lr{\fontsize{11}{13}\selectfont message} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B42} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont identified} \lr{\fontsize{11}{13}\selectfont in} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Weakness} / \lr{\fontsize{11}{13}\selectfont weakness} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B43} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont concerns} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Skill} / \lr{\fontsize{11}{13}\selectfont skill} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Weakness} / \lr{\fontsize{11}{13}\selectfont weakness} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B46} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont teaches} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont Skill} / \lr{\fontsize{11}{13}\selectfont skill} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B46} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont defines} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Instructor} / \lr{\fontsize{11}{13}\selectfont instructor} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont RemedialRule} / \lr{\fontsize{11}{13}\selectfont remedialRule} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B44} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont applies} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont RemedialRule} / \lr{\fontsize{11}{13}\selectfont remedialRule} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B44} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont targets} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Skill} / \lr{\fontsize{11}{13}\selectfont skill} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont RemedialRule} / \lr{\fontsize{11}{13}\selectfont remedialRule} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B46} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont motivates} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Weakness} / \lr{\fontsize{11}{13}\selectfont weakness} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{9}{13}\selectfont RemedialRecommendation} / \lr{\fontsize{9}{13}\selectfont remedialRecommendation} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B87} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont governs} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont RemedialRule} / \lr{\fontsize{11}{13}\selectfont remedialRule} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{9}{13}\selectfont RemedialRecommendation} / \lr{\fontsize{9}{13}\selectfont remedialRecommendation} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B87} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont recommends} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont RemedialExercise} / \lr{\fontsize{11}{13}\selectfont remedialExercise} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{9}{13}\selectfont RemedialRecommendation} / \lr{\fontsize{9}{13}\selectfont remedialRecommendation} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B87} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont resulting} \lr{\fontsize{11}{13}\selectfont attempts} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{9}{13}\selectfont RemedialRecommendation} / \lr{\fontsize{9}{13}\selectfont remedialRecommendation} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B87} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont records} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Student} / \lr{\fontsize{11}{13}\selectfont student} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont SkillProgress} / \lr{\fontsize{11}{13}\selectfont skillProgress} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B98} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont measures} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Skill} / \lr{\fontsize{11}{13}\selectfont skill} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont SkillProgress} / \lr{\fontsize{11}{13}\selectfont skillProgress} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B98} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont assesses} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont EvaluationCriterion} / \lr{\fontsize{11}{13}\selectfont evaluationCriterion} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont Skill} / \lr{\fontsize{11}{13}\selectfont skill} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B104} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont student} \lr{\fontsize{11}{13}\selectfont members} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont League} / \lr{\fontsize{11}{13}\selectfont league} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Student} / \lr{\fontsize{11}{13}\selectfont student} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B52,B53,DR06} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont instructor} \lr{\fontsize{11}{13}\selectfont members} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont League} / \lr{\fontsize{11}{13}\selectfont league} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont Instructor} / \lr{\fontsize{11}{13}\selectfont instructor} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B59,DR06} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont access} \lr{\fontsize{11}{13}\selectfont threshold} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont League} / \lr{\fontsize{11}{13}\selectfont league} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B15;} \lr{\fontsize{11}{13}\selectfont DC30} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont defines} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont PenaltyRule} / \lr{\fontsize{11}{13}\selectfont penaltyRule} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B50} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont approves} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Admin} / \lr{\fontsize{11}{13}\selectfont admin} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont PenaltyRule} / \lr{\fontsize{11}{13}\selectfont penaltyRule} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B50} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont receives} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont User} / \lr{\fontsize{11}{13}\selectfont user} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont PointEvent} / \lr{\fontsize{11}{13}\selectfont pointEvent} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B51} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont completion} \lr{\fontsize{11}{13}\selectfont source} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont PointEvent} / \lr{\fontsize{11}{13}\selectfont pointEvent} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B51,B57} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont failure} \lr{\fontsize{11}{13}\selectfont source} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont PointEvent} / \lr{\fontsize{11}{13}\selectfont pointEvent} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B50} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont rating} \lr{\fontsize{11}{13}\selectfont source} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont TeachingReview} / \lr{\fontsize{11}{13}\selectfont teachingReview} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont PointEvent} / \lr{\fontsize{11}{13}\selectfont pointEvent} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B58} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont submits} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont TeachingReview} / \lr{\fontsize{11}{13}\selectfont teachingReview} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont B61} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont evaluated} \lr{\fontsize{11}{13}\selectfont teacher} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Instructor} / \lr{\fontsize{11}{13}\selectfont instructor} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont TeachingReview} / \lr{\fontsize{11}{13}\selectfont teachingReview} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B58} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont earns} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Certificate} / \lr{\fontsize{11}{13}\selectfont certificate} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont B63} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont earns} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Badge} / \lr{\fontsize{11}{13}\selectfont badge} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont B66} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont issued} \lr{\fontsize{11}{13}\selectfont for} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Certificate} / \lr{\fontsize{11}{13}\selectfont certificate} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B63,R11.7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont awarded} \lr{\fontsize{11}{13}\selectfont for} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont CourseVersion} / \lr{\fontsize{11}{13}\selectfont courseVersion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Badge} / \lr{\fontsize{11}{13}\selectfont badge} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B66,R11.7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont applied} \lr{\fontsize{11}{13}\selectfont rule} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont PenaltyRule} / \lr{\fontsize{11}{13}\selectfont penaltyRule} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont PointEvent} / \lr{\fontsize{11}{13}\selectfont pointEvent} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B50;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont asks} \lr{\fontsize{11}{13}\selectfont within} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Enrollment} / \lr{\fontsize{11}{13}\selectfont enrollment} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont CourseQuestion} / \lr{\fontsize{11}{13}\selectfont courseQuestion} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B67} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont receives} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont CourseQuestion} / \lr{\fontsize{11}{13}\selectfont courseQuestion} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont CourseReply} / \lr{\fontsize{11}{13}\selectfont courseReply} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B68} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont writes} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Instructor} / \lr{\fontsize{11}{13}\selectfont instructor} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont CourseReply} / \lr{\fontsize{11}{13}\selectfont courseReply} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B68} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont submits} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Student} / \lr{\fontsize{11}{13}\selectfont student} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Appeal} / \lr{\fontsize{11}{13}\selectfont appeal} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B79} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont disputed} \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Attempt} / \lr{\fontsize{11}{13}\selectfont attempt} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont Appeal} / \lr{\fontsize{11}{13}\selectfont appeal} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B79} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont stages} / \lr{\fontsize{11}{13}\selectfont AG} & \lr{\fontsize{11}{13}\selectfont Appeal} / \lr{\fontsize{11}{13}\selectfont appeal} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont AppealReview} / \lr{\fontsize{11}{13}\selectfont appealReview} / \lr{\fontsize{11}{13}\selectfont 0..2} & \lr{\fontsize{11}{13}\selectfont B80,B88} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont first} \lr{\fontsize{11}{13}\selectfont review} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Instructor} / \lr{\fontsize{11}{13}\selectfont instructor} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont AppealReview} / \lr{\fontsize{11}{13}\selectfont appealReview} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B80} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont second} \lr{\fontsize{11}{13}\selectfont review} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont Admin} / \lr{\fontsize{11}{13}\selectfont admin} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont AppealReview} / \lr{\fontsize{11}{13}\selectfont appealReview} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B80} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont results} \lr{\fontsize{11}{13}\selectfont in} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont AppealReview} / \lr{\fontsize{11}{13}\selectfont appealReview} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont GradeRevision} / \lr{\fontsize{11}{13}\selectfont gradeRevision} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B93} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont authorized} \lr{\fontsize{11}{13}\selectfont reviser} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont User} / \lr{\fontsize{11}{13}\selectfont user} / \lr{\fontsize{11}{13}\selectfont 1} & \lr{\fontsize{11}{13}\selectfont GradeRevision} / \lr{\fontsize{11}{13}\selectfont gradeRevision} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont B93} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont correction} \lr{\fontsize{11}{13}\selectfont source} / \lr{\fontsize{11}{13}\selectfont AS} & \lr{\fontsize{11}{13}\selectfont GradeRevision} / \lr{\fontsize{11}{13}\selectfont gradeRevision} / \lr{\fontsize{11}{13}\selectfont 0..1} & \lr{\fontsize{11}{13}\selectfont PointEvent} / \lr{\fontsize{11}{13}\selectfont pointEvent} / \lr{\fontsize{11}{13}\selectfont 0..*} & \lr{\fontsize{11}{13}\selectfont R15.8,B93} \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\section{ترسیم نمودار مدل دامنه (\lr{5.4.4})}
+بر اساس شکل ۵-۱۲\faComma{} کلاس‌ها و ویژگی‌ها به مستطیل‌های \lr{UML} و انجمن و تجمیع به روابط دارای چندی تبدیل شدند. نمودارهای زیر شش نمای یک مدل واحد هستند. برای کاهش ازدحام\faComma{} ویژگی‌ها در نخستین نمای کلاس درج می‌شوند و تکرار نام کلاس در نماهای بعدی به همان مفهوم اشاره می‌کند. جدول ویژگی‌ها مرجع کامل است. فایل جامع \lr{domain\_full.puml} تمام کلاس‌ها و روابط را در یک نمودار نگه می‌دارد. منابع قابل ویرایش \lr{PlantUML}کنار سند قرار دارند. \lrدر 
+
+
+\clearpage
+
+\subsection{کاربران\faComma{} دوره‌ها و ثبت‌نام}
+
+\begin{center}\diagramplaceholder{01_users.png}{\lr{DM-01}}\end{center}
+
+\begin{center}نمای 1 \lr{DM-01}\end{center}
+
+\clearpage
+
+\clearpage\begin{landscape}
+
+\subsection{ساختار آموزشی\faComma{} سؤال و نسخه‌بندی محتوا}
+
+\begin{center}\diagramplaceholder{02_content.png}{\lr{DM-02}}\end{center}
+
+\begin{center}نمای 2 \lr{DM-02}\end{center}
+
+\end{landscape}\clearpage
+
+\clearpage\begin{landscape}
+
+\subsection{تلاش\faComma{} مأموریت و ارزیابی}
+
+\begin{center}\diagramplaceholder{03_attempts.png}{\lr{DM-03}}\end{center}
+
+\begin{center}نمای 3 \lr{DM-03}\end{center}
+
+\end{landscape}\clearpage
+
+\clearpage\begin{landscape}
+
+\subsection{مهارت\faComma{} گفت‌وگو و جبران}
+
+\begin{center}\diagramplaceholder{04_remedial.png}{\lr{DM-04}}\end{center}
+
+\begin{center}نمای 4 --- \lr{DM-04}\end{center}
+
+\end{landscape}\clearpage
+
+\clearpage\begin{landscape}
+
+\subsection{گیمیفیکیشن و دستاوردها}
+
+\begin{center}\diagramplaceholder{05_rewards.png}{\lr{DM-05}}\end{center}
+
+\begin{center}نمای 5 \lr{DM-05}\end{center}
+
+\end{landscape}\clearpage
+
+\clearpage\begin{landscape}
+
+\subsection{پرسش‌وپاسخ و اعتراض}
+
+\begin{center}\diagramplaceholder{06_appeals.png}{\lr{DM-06}}\end{center}
+
+\begin{center}نمای 6 \lr{DM-06}\end{center}
+
+\end{landscape}\clearpage
+
+\subsection{قیود معنایی مدل}
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.11\linewidth} >{\raggedleft\arraybackslash}p{0.61\linewidth} >{\raggedleft\arraybackslash}p{0.2\linewidth}}
+\toprule \textbf{شناسه} & \textbf{قاعده} & \textbf{منشأ} \\ \midrule \endfirsthead
+\toprule \textbf{شناسه} & \textbf{قاعده} & \textbf{منشأ} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont DC01} & یک شخص هم‌زمان دانشجو و مدرس نیست؛ نقش مدیر جداگانه بررسی می‌شود. & \lr{\fontsize{11}{13}\selectfont R1.5} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC02} & نسخه منتشرشده مستقیم قابل ویرایش نیست. & \lr{\fontsize{11}{13}\selectfont R14.1} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC03} & انتشار نسخه جدید مستلزم تأیید مدیر است. & \lr{\fontsize{11}{13}\selectfont R14.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC04} & مجموع وزن سه نوع فعالیت ۱۰۰ درصد است. & \lr{\fontsize{11}{13}\selectfont R2.15} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC05} & لیگ جایگزین پیش‌نیاز آموزشی نیست. & \lr{\fontsize{11}{13}\selectfont R3.11} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC06} & ورود به امتحان منوط به مشاهده ویدئوها و موفقیت تمرین‌ها و مأموریت‌هاست. & \lr{\fontsize{11}{13}\selectfont R3.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC07} & محیط مأموریت پیش از ارائه تأیید می‌شود. & \lr{\fontsize{11}{13}\selectfont R5.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC08} & تلاش مجدد مأموریت در موقعیت فرضی جدید است. & \lr{\fontsize{11}{13}\selectfont R5.14} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC09} & ارزیابی تشریحی و مأموریت بدون تأیید مدرس قطعی نمی‌شود. & \lr{\fontsize{11}{13}\selectfont R4.9,R5.12,R6.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC10} & تمرین جبرانی فاقد پاداش و جریمه است. & \lr{\fontsize{11}{13}\selectfont R8.11} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC11} & مجموع امتیاز دانشجو و مدرس منفی نیست. & \lr{\fontsize{11}{13}\selectfont R9.6,R10.12} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC12} & پاداش یا جریمه یک رویداد فقط یک بار اعمال می‌شود. & \lr{\fontsize{11}{13}\selectfont R9.8,R9.20} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC13} & پاداش مجدد برای دوره تکمیل‌شده ممنوع است. & \lr{\fontsize{11}{13}\selectfont R9.7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC14} & هر دسته لیگ دقیقاً ده نمونه دارد. & \lr{\fontsize{11}{13}\selectfont R9.9,R10.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC15} & فاصله مرز لیگ‌ها ۲۰۰ امتیاز است؛ لیگ دهم سقف ندارد. & \lr{\fontsize{11}{13}\selectfont R9.10,R10.7} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC16} & کاربران هم‌امتیاز رتبه مشترک دارند. & \lr{\fontsize{11}{13}\selectfont R9.19,R10.13} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC17} & لیگ دسترسی دوره از دسته دانشجویی است. & \lr{\fontsize{11}{13}\selectfont R2.5,R3.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC18} & امتیاز ارزیابی تدریس در بازه منفی ۱۰ تا مثبت ۱۰ است. & \lr{\fontsize{11}{13}\selectfont R12.8} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC19} & ارزیابی تدریس فقط پس از تکمیل موفق دوره است. & \lr{\fontsize{11}{13}\selectfont R12.9} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC20} & هر دانشجو برای هر دوره حداکثر یک ارزیابی دارد. & \lr{\fontsize{11}{13}\selectfont R12.10} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC21} & نشان فقط برای تکمیل موفق با امتیاز کامل تخصیص می‌یابد. & \lr{\fontsize{11}{13}\selectfont R11.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC22} & تلاش به نسخه اصلی مربوط باقی می‌ماند. & \lr{\fontsize{11}{13}\selectfont R14.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC23} & اعتبار فعالیت‌های تکمیل‌شده و تغییرنکرده منتقل می‌شود. & \lr{\fontsize{11}{13}\selectfont R14.10} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC24} & اعتراض اولیه با مدرس و مجدد با مدیر است. & \lr{\fontsize{11}{13}\selectfont R15.5,R15.6} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC25} & محیط مأموریت فقط فرضی است. & \lr{\fontsize{11}{13}\selectfont R5.17} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC26} & جریمه دانشجو مستقیماً امتیاز مدرس را کاهش نمی‌دهد. & \lr{\fontsize{11}{13}\selectfont R10.3} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC27} & هر ثبت‌نام یک دانشجو و دوره دارد؛ نسخه جاری و نسخه تلاش از همان دوره‌اند. & \lr{\fontsize{11}{13}\selectfont R3.5,R14.6;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC28} & هر ارزیابی دقیقاً یک منشأ دارد: پاسخ یا تلاش مأموریت. هر تلاش مأموریت به مأموریت همان محیط مربوط است. & \lr{\fontsize{11}{13}\selectfont R4,R5,R6;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC29} & هر رویداد امتیاز متعلق به یک دریافت‌کننده دانشجو یا مدرس است و منشأ متناسب با نوع آن دارد؛ رویداد اصلاح به اصلاح نمره متصل می‌شود. & \lr{\fontsize{11}{13}\selectfont R9,R10,R15;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC30} & پیش‌نویس ممکن است ناقص باشد؛ هنگام انتشار باید ویدئوها\faComma{} تمرین هر ویدئو\faComma{} امتحان\faComma{} بانک سؤال\faComma{} لیگ و معیارهای لازم کامل باشند؛ یک امتحان برای نسخه منتشرشده فرض است. & \lr{\fontsize{11}{13}\selectfont R2.10,R3.8,R6.1;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC31} & حساب فعال دانشجو و مدرس دقیقاً یک لیگ از دسته خود دارد؛ پیش از فعال‌شدن ممکن است لیگ نداشته باشد. & \lr{\fontsize{11}{13}\selectfont R1,R9,R10;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC32} & گزینه انتخاب‌شده باید متعلق به سؤال پاسخ باشد؛ نمره قطعی تا تکمیل ارزیابی اختیاری است. & \lr{\fontsize{11}{13}\selectfont R4,R6;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC33} & گواهی و نشان نسخه قبلی با انتشار نسخه جدید معتبر می‌مانند؛ هر ثبت‌نام حداکثر یکی از هر نوع دارد. & \lr{\fontsize{11}{13}\selectfont R11.7,R14.7;} استنباط \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC34} & سه نمونه محور آموزشی تعریف استاد حفظ می‌شوند؛ حداقل یک مأموریت نمونه برای هر محور در کل پروژه. & \lr{\fontsize{11}{13}\selectfont C1;} \lr{\fontsize{11}{13}\selectfont SRC01} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DC35} & یک مرحله اعتراض فقط یک بازبین مجاز دارد؛ مرحله اول مدرس و مرحله دوم مدیر است. & \lr{\fontsize{11}{13}\selectfont R15.5,R15.6;} استنباط \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+امتیاز دوره در صورت قبولی برابر حداکثر امتیاز دوره ضرب در نسبت نمره نهایی به صد است. لیگ با فرمول زیر از امتیاز غیرمنفی تعیین می‌شود:
+\[L=\min(10,\lfloor P/200\rfloor+1).\]
+برای امتیاز اعشاری\faComma{} مرز بالایی هر بازه غیرشامل است. شیوه گردکردن و شیوه برخورد با اصلاح رویدادهای قبلی هنوز تعیین نشده‌اند.
+\section{بازبینی مدل (\lr{5.4.5})}
+\subsection{چک‌لیست صفحات ۱۳۸ و ۱۳۹ کتاب}
+
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.26\linewidth} >{\raggedleft\arraybackslash}p{0.2\linewidth} >{\raggedleft\arraybackslash}p{0.46\linewidth}}
+\toprule \textbf{مورد بررسی} & \textbf{نتیجه} & \textbf{اصلاح یا دلیل} \\ \midrule \endfirsthead
+\toprule \textbf{مورد بررسی} & \textbf{نتیجه} & \textbf{اصلاح یا دلیل} \\ \midrule \endhead
+\bottomrule \endfoot
+پوشش کلاس‌های مهم & پوشش اولیه در سطح گروه‌ها & ثبت‌نام\faComma{} نسخه\faComma{} محور\faComma{} تلاش\faComma{} ارزیابی و پیشرفت مهارتی تفکیک شدند. \\ \addlinespace[2pt]
+پوشش روابط & بازبینی شد & روابط منشأ امتیاز\faComma{} نسخه اصلی و پیش‌نیاز اضافه شدند. \\ \addlinespace[2pt]
+نوع روابط & بازبینی تحلیلی & کلاس واسط ثبت‌نام و رابطه جزء و کل تفکیک شده‌اند. \\ \addlinespace[2pt]
+چندی‌ها & مشروط & حساب غیرفعال می‌تواند بدون لیگ باشد؛ پیش‌نویس محتوا ناقص است؛ مفروضات نیازمند تأیید. \\ \addlinespace[2pt]
+حذف کلاس‌های فنی & رعایت شده & موتور AI\faComma{} پایگاه داده و کنترلر وجود ندارند. \\ \addlinespace[2pt]
+ویژگی‌های مهم & پالایش شد & گزینه پاسخ\faComma{} نمره اختیاری\faComma{} سوابق بررسی و پیشرفت مهارت اضافه شدند. \\ \addlinespace[2pt]
+نام‌گذاری & بررسی شد & نام کلاس مفرد و انگلیسی\faComma{} نقش‌ها و ویژگی‌ها متمایز. \\ \addlinespace[2pt]
+نوع ویژگی از کلاس دامنه & رعایت شده & ارجاع اشیا از طریق روابط\faComma{} نه نوع ویژگی. \\ \addlinespace[2pt]
+عملیات کلاس‌ها & رعایت شده & هیچ متدی تعریف نشده است. \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\subsection{اصلاحات ادغام‌شده}
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.11\linewidth} >{\raggedleft\arraybackslash}p{0.36\linewidth} >{\raggedleft\arraybackslash}p{0.45\linewidth}}
+\toprule \textbf{شناسه} & \textbf{مشکل} & \textbf{اصلاح} \\ \midrule \endfirsthead
+\toprule \textbf{شناسه} & \textbf{مشکل} & \textbf{اصلاح} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont DR01} & عضویت سؤال در بانک اجباری نبود. & چندی بانک سؤال برای سؤال ۰..۱ شد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR02} & گزینه‌های تستی غایب بودند. & \lr{\fontsize{11}{13}\selectfont AnswerOption} و رابطه انتخاب گزینه اضافه شد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR03} & پیشرفت مهارتی صریح نبود. & \lr{\fontsize{11}{13}\selectfont SkillProgress} و ارتباط معیار ارزیابی با \lr{\fontsize{11}{13}\selectfont Skill} اضافه شد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR04} & منشأ اصلاح امتیاز ناقص بود. & \lr{\fontsize{11}{13}\selectfont GradeRevision} به \lr{\fontsize{11}{13}\selectfont PointEvent} مرتبط شد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR05} & تطابق نسخه‌ها مشخص نبود. & روابط متناظر فعالیت و ویدئو اضافه شد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR06} & عضویت لیگ پیش از تأیید حساب اجباری بود. & چندی لیگ برای دانشجو و مدرس ۰..۱ شد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR07} & نمره قطعی پیش از تأیید نمایش داده می‌شد. & ویژگی نمره تا نهایی‌شدن اختیاری است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR08} & دلیل تغییر نمره ممکن بود از بین برود. & \lr{\fontsize{11}{13}\selectfont GradeRevision} حفظ شد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR09} & محورهای استاد فقط ویژگی متنی بودند. & \lr{\fontsize{11}{13}\selectfont Topic} و رابطه با نسخه دوره اضافه شد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DR10} & برخی چندی‌ها در پیش‌نویس انتشار بیش از حد سخت بودند. & قیود وابسته به انتشار به \lr{\fontsize{11}{13}\selectfont DC30} منتقل شدند. \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\subsection{مفروضات و موارد باز}
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.79\linewidth}}
+\toprule \textbf{شناسه} & \textbf{مفروض یا موضوع باز} \\ \midrule \endfirsthead
+\toprule \textbf{شناسه} & \textbf{مفروض یا موضوع باز} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont DA01} & هر کاربر یک حساب دارد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA02} & هر دوره یک مدرس اصلی دارد. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA03} & برای هر دانشجو و دوره یک ثبت‌نام پایدار نگهداری می‌شود. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA04} & هر نسخه منتشرشده دارای یک امتحان پایانی است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA05} & نوع و وضعیت سؤال به صورت ویژگی مدل می‌شود. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA06} & تعداد دقیق تلاش‌های مجاز تمرین و مأموریت هنوز مشخص نشده است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA07} & امکان استفاده مجدد از محیط تأییدشده میان دانشجویان مختلف باز است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA08} & نحوه تشخیص فعالیت‌های تغییرنکرده بین نسخه‌ها باز است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA09} & اثر اصلاح نمره بر امتیاز مدرس و روش جبران جریمه قبلی باز است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA10} & وضعیت سایر دوره‌های در حال گذراندن پس از تنزل لیگ باز است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA11} & شیوه گردکردن نمرات و امتیازات اعشاری باز است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA12} & معیار دقیق پیشرفت هر مهارت و اثر راهنمایی باز است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA13} & ارتباط هر نسخه با یک یا چند محور\faComma{} پیشنهادی است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA14} & پیشرفت مشاهده و پیشرفت مهارت برای هر زوج مربوط یکتا فرض شده است. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA15} & تعداد و نوع گزینه‌های صحیح\faComma{} قواعد نگهداری ارزیابی و تفکیک نمره قبولی امتحان از دوره به تأیید نیاز دارند. \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont DA16} & بازبینی توسط عضو دوم و تأیید استاد درباره ممنوعیت نقش هم‌زمان دریافت نشده است. \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\subsection{ماتریس ردیابی نیازمندی‌ها}
+
+{\small
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.15\linewidth} >{\raggedleft\arraybackslash}p{0.77\linewidth}}
+\toprule \textbf{گروه نیازمندی} & \textbf{مفاهیم اصلی} \\ \midrule \endfirsthead
+\toprule \textbf{گروه نیازمندی} & \textbf{مفاهیم اصلی} \\ \midrule \endhead
+\bottomrule \endfoot
+\lr{\fontsize{11}{13}\selectfont R1} & \lr{\fontsize{11}{13}\selectfont User,} \lr{\fontsize{11}{13}\selectfont Student,} \lr{\fontsize{11}{13}\selectfont Instructor,} \lr{\fontsize{11}{13}\selectfont Admin,} \lr{\fontsize{11}{13}\selectfont Account} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R2} & \lr{\fontsize{11}{13}\selectfont Course,} \lr{\fontsize{11}{13}\selectfont CourseVersion,} \lr{\fontsize{11}{13}\selectfont Topic,} \lr{\fontsize{11}{13}\selectfont PublicationReview} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R3} & \lr{\fontsize{11}{13}\selectfont Enrollment,} \lr{\fontsize{11}{13}\selectfont VideoProgress,} \lr{\fontsize{11}{13}\selectfont SkillProgress,} \lr{\fontsize{11}{13}\selectfont League} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R4} & \lr{\fontsize{11}{13}\selectfont Exercise,} \lr{\fontsize{11}{13}\selectfont Question,} \lr{\fontsize{11}{13}\selectfont AnswerOption,} \lr{\fontsize{11}{13}\selectfont Attempt,} \lr{\fontsize{11}{13}\selectfont Answer,} \lr{\fontsize{11}{13}\selectfont Evaluation} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R5} & \lr{\fontsize{11}{13}\selectfont Mission,} \lr{\fontsize{11}{13}\selectfont MissionAttempt,} \lr{\fontsize{9}{13}\selectfont SimulationEnvironment,} \lr{\fontsize{11}{13}\selectfont Decision,} \lr{\fontsize{9}{13}\selectfont EvaluationCriterion,} \lr{\fontsize{11}{13}\selectfont Hint,} \lr{\fontsize{11}{13}\selectfont HintUsage} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R6} & \lr{\fontsize{11}{13}\selectfont Exam,} \lr{\fontsize{11}{13}\selectfont QuestionBank,} \lr{\fontsize{11}{13}\selectfont Question,} \lr{\fontsize{11}{13}\selectfont Attempt,} \lr{\fontsize{11}{13}\selectfont Evaluation} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R7} & \lr{\fontsize{11}{13}\selectfont Conversation,} \lr{\fontsize{11}{13}\selectfont Message,} \lr{\fontsize{11}{13}\selectfont Weakness,} \lr{\fontsize{11}{13}\selectfont Evaluation,} \lr{\fontsize{9}{13}\selectfont SimulationEnvironment} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R8} & \lr{\fontsize{11}{13}\selectfont Skill,} \lr{\fontsize{11}{13}\selectfont Weakness,} \lr{\fontsize{11}{13}\selectfont RemedialRule,} \lr{\fontsize{11}{13}\selectfont RemedialExercise,} \lr{\fontsize{9}{13}\selectfont RemedialRecommendation} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R9} & \lr{\fontsize{11}{13}\selectfont Student,} \lr{\fontsize{11}{13}\selectfont PointEvent,} \lr{\fontsize{11}{13}\selectfont League,} \lr{\fontsize{11}{13}\selectfont PenaltyRule,} \lr{\fontsize{11}{13}\selectfont Enrollment} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R10} & \lr{\fontsize{11}{13}\selectfont Instructor,} \lr{\fontsize{11}{13}\selectfont PointEvent,} \lr{\fontsize{11}{13}\selectfont League,} \lr{\fontsize{11}{13}\selectfont TeachingReview} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R11} & \lr{\fontsize{11}{13}\selectfont Certificate,} \lr{\fontsize{11}{13}\selectfont Badge,} \lr{\fontsize{11}{13}\selectfont Enrollment} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R12} & \lr{\fontsize{11}{13}\selectfont CourseQuestion,} \lr{\fontsize{11}{13}\selectfont CourseReply,} \lr{\fontsize{11}{13}\selectfont TeachingReview} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R13} & \lr{\fontsize{11}{13}\selectfont Attempt,} \lr{\fontsize{11}{13}\selectfont Evaluation,} \lr{\fontsize{11}{13}\selectfont SkillProgress,} \lr{\fontsize{11}{13}\selectfont Weakness,} \lr{\fontsize{11}{13}\selectfont VideoProgress} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R14} & \lr{\fontsize{11}{13}\selectfont Course,} \lr{\fontsize{11}{13}\selectfont CourseVersion,} \lr{\fontsize{11}{13}\selectfont PublicationReview,} \lr{\fontsize{11}{13}\selectfont content} \lr{\fontsize{11}{13}\selectfont correspondence} \\ \addlinespace[2pt]
+\lr{\fontsize{11}{13}\selectfont R15} & \lr{\fontsize{11}{13}\selectfont Appeal,} \lr{\fontsize{11}{13}\selectfont AppealReview,} \lr{\fontsize{11}{13}\selectfont GradeRevision,} \lr{\fontsize{11}{13}\selectfont PointEvent} \\ \addlinespace[2pt]
+\end{longtable}
+}
+
+\subsection{ثبت استفاده از مدل زبانی}
+فعالیت \lr{LLM-05-01}: ورودی\faComma{} \lr{SRS} فصل چهارم و تعریف رسمی پروژه؛ هدف\faComma{} استخراج عبارت\faComma{} دسته‌بندی و نقد مدل دامنه؛ خروجی\faComma{} فهرست خام\faComma{} جدول دسته‌بندی\faComma{} شش نمای \lr{UML} و قیود. تصمیم‌های جدید مدل‌سازی و نواقص در جدول اصلاحات ثبت شده‌اند. مشارکت و بازبینی هر دو عضو\faComma{} پاسخ فعالیت انگلیسی پایان فصل و پرامپت‌های مرتبط باید مطابق دستور استاد در پیوست مشترک \lr{LLM}.
+
+\subsection{نتیجه}
+
+
+مدل پیشنهادی شامل 104 عبارت\faComma{} 47 کلاس مفهومی\faComma{} 94 رابطه و شش نمای تفصیلی است. تمام پانزده گروه نیازمندی پوشش اولیه دارند؛ پوشش گروهی جایگزین اعتبارسنجی تک‌تک نیازمندی‌ها نیست.
+
+\end{document}
