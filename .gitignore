@@ -1,0 +1,25 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# LaTeX editor backups
+*.bak
+*.swp
+*~
+
+# OS/editor metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
