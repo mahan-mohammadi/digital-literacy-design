@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+top to bottom direction
+package "Presentation" as P {
+ [Learner / Teacher / Admin UI] as UI
+}
+package "Application" as A {
+ [Use-case orchestration] as UC
+}
+package "Business" as B {
+ [Identity & access] as IAM
+ [Content & publishing] as Content
+ [Learning path] as Path
+ [Assessment & remediation] as Assess
+ [Progress & rewards] as Reward
+ [Teacher reporting] as Report
+}
+package "Persistence" as D {
+ [Repository interfaces / adapters] as Repo
+ database "Transactional store" as DB
+}
+UI ..> UC
+UC ..> IAM
+UC ..> Content
+UC ..> Path
+UC ..> Assess
+UC ..> Reward
+UC ..> Report
+IAM ..> Repo
+Content ..> Repo
+Path ..> Repo
+Assess ..> Repo
+Reward ..> Repo
+Report ..> Repo
+Repo ..> DB
+@enduml

@@ -1,0 +1,96 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+hide methods
+hide circle
+class User {
+ userId : String
+ displayName : String
+ active : Boolean
+}
+class LearningUnit {
+ unitId : String
+ objective : String
+ content : Text
+}
+class StudyRecord {
+ studiedAt : DateTime
+}
+class Mission {
+ missionId : String
+ title : String
+ kind : MissionKind
+}
+class MissionVersion {
+ versionNo : Integer
+ state : PublicationState
+ scenario : Text
+ hintText : Text
+ successRule : Text
+ basePoints : Integer
+}
+class Attempt {
+ attemptId : String
+ submittedAt : DateTime
+ attemptNo : Integer
+ hintsUsed : Integer
+ result : Result
+}
+class Response {
+ responseId : String
+ feedback : Text
+}
+class Choice {
+ choiceId : String
+ label : String
+ acceptable : Boolean
+ feedback : Text
+}
+class Activity {
+ activityId : String
+ prompt : Text
+ type : ActivityType
+}
+class ErrorType {
+ code : String
+ name : String
+}
+class Progress {
+ mastery : MasteryState
+ achievedAt : DateTime
+}
+class Remediation {
+ recommendationId : String
+ state : RecommendationState
+}
+class Reward {
+ rewardId : String
+ type : RewardType
+ points : Integer
+ grantedAt : DateTime
+}
+User "1" -- "0..*" StudyRecord
+LearningUnit "1" -- "0..*" StudyRecord
+User "1" -- "0..*" Attempt
+Mission "1" *-- "1..*" MissionVersion
+MissionVersion "1" -- "0..*" Attempt : assessed against
+Attempt "1" *-- "1..*" Response
+Activity "1" -- "0..*" Response
+Response "0..*" -- "1..*" Choice : selected
+Response "0..*" -- "0..*" ErrorType : records
+User "1" -- "0..*" Progress
+Mission "1" -- "0..*" Progress
+Attempt "1" -- "0..*" Remediation : triggers
+ErrorType "1" -- "0..*" Remediation
+Mission "1" -- "0..*" Remediation : recommended practice
+Attempt "1" -- "0..2" Reward : earns
+User "1" -- "0..*" Reward
+Mission "1" -- "0..*" Reward
+note right of Reward
+unique user + mission + type
+type = points / badge
+end note
+@enduml

@@ -1,0 +1,68 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+hide methods
+hide circle
+class User {
+ userId : String
+ displayName : String
+ active : Boolean
+}
+class Role {
+ roleName : RoleName
+}
+class Topic {
+ topicId : String
+ title : String
+}
+class LearningUnit {
+ unitId : String
+ objective : String
+ content : Text
+}
+class Mission {
+ missionId : String
+ title : String
+ kind : MissionKind
+}
+class MissionVersion {
+ versionNo : Integer
+ state : PublicationState
+ scenario : Text
+ hintText : Text
+ successRule : Text
+ basePoints : Integer
+}
+class Activity {
+ activityId : String
+ prompt : Text
+ type : ActivityType
+}
+class Choice {
+ choiceId : String
+ label : String
+ acceptable : Boolean
+ feedback : Text
+}
+class ErrorType {
+ code : String
+ name : String
+}
+User "0..*" -- "1..*" Role : holds >
+User "1" -- "0..*" Mission : authors >
+Topic "1" o-- "1..*" LearningUnit : includes
+LearningUnit "1" -- "0..*" Mission : prepares for
+Mission "1" *-- "1..*" MissionVersion : versions
+Mission "0..*" --> "0..*" Mission : requires
+MissionVersion "1" *-- "1..*" Activity
+Activity "1" *-- "2..*" Choice
+Choice "0..*" --> "0..1" ErrorType : identifies
+ErrorType "0..*" --> "1..*" Mission : remedied by
+note right of Mission
+kind = main / remedial
+prerequisites acyclic
+end note
+@enduml

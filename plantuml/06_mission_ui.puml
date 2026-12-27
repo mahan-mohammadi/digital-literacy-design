@@ -1,0 +1,20 @@
+@startsalt
+{
+{^"Privacy mission" 
+ Protect photos and location
+ .
+ Photo audience
+ ( ) Everyone
+ (X) Friends only
+ .
+ Location visibility
+ ( ) On
+ (X) Off
+ .
+ [Hint] | [Submit answer]
+ .
+ Result after submission:
+ Check both settings before continuing.
+}
+}
+@endsalt

@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 170
+top to bottom direction
+package "Presentation" as P
+package "Application" as A
+package "Business" as B
+package "Persistence" as D
+P ..> A : request / view model
+A ..> B : use-case services
+B ..> D : repository contract
+note right of A
+authorization and transaction
+coordination
+end note
+note right of D
+data mapping and atomic commit
+end note
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+start
+:Select available mission;
+:Study linked unit;
+:Load published version;
+:Choose simulated response;
+if (Hint requested?) then (yes)
+ :Record hint and display it;
+endif
+:Submit response;
+if (Valid and authorized?) then (yes)
+ :Evaluate against version;
+ if (Passed?) then (yes)
+  :Record mastery and unique reward;
+  :Recompute unlocked stages;
+ else (no)
+  :Record feedback and error type;
+  if (Same error twice?) then (yes)
+   :Suggest linked remediation;
+  endif
+ endif
+ :Commit result and show feedback;
+else (no)
+ :Show validation error;
+endif
+stop
+@enduml
