@@ -1,0 +1,66 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=.2, nodesep=.25, ranksep=.48, fontname="DejaVu Sans", compound=true];
+node [shape=box, style="rounded,filled", fillcolor="#f8fafc", color="#64748b", fontname="DejaVu Sans", fontsize=12];
+edge [color="#64748b", fontname="DejaVu Sans", fontsize=10, arrowsize=.7];
+subgraph cluster_0 { label="Presentation"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+UI [label="SS01 / UI", shape=tab];
+}
+subgraph cluster_1 { label="Application"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+APP [label="SS02 / Application", shape=tab];
+}
+subgraph cluster_2 { label="Business"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+ID [label="SS03 Identity", shape=tab];
+C [label="SS04 Content", shape=tab];
+L [label="SS05 Learning", shape=tab];
+AS [label="SS06 Assessment", shape=tab];
+MI [label="SS07 Mission", shape=tab];
+E [label="SS08 Evaluation", shape=tab];
+G [label="SS09 Gamification", shape=tab];
+AC [label="SS10 Achievement", shape=tab];
+AD [label="SS11 Adaptive", shape=tab];
+CO [label="SS13 Communication", shape=tab];
+R [label="SS14 Reporting", shape=tab];
+}
+subgraph cluster_3 { label="Infrastructure"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+P [label="SS15 Persistence", shape=tab];
+A [label="SS12 Agent", shape=tab];
+SB [label="SS16 Sandbox", shape=tab];
+M [label="Media", shape=tab];
+J [label="Jobs", shape=tab];
+B [label="Backup", shape=tab];
+}
+UI -> APP [style=dashed, label=""];
+APP -> ID [style=dashed, label="authorize"];
+APP -> C [style=dashed, label=""];
+APP -> L [style=dashed, label=""];
+APP -> AS [style=dashed, label=""];
+APP -> MI [style=dashed, label=""];
+APP -> E [style=dashed, label=""];
+APP -> G [style=dashed, label=""];
+APP -> AC [style=dashed, label=""];
+APP -> AD [style=dashed, label=""];
+APP -> CO [style=dashed, label=""];
+APP -> R [style=dashed, label=""];
+APP -> P [style=dashed, label="transaction"];
+APP -> J [style=dashed, label=""];
+L -> C [style=dashed, label=""];
+L -> G [style=dashed, label=""];
+AS -> C [style=dashed, label=""];
+C -> M [style=dashed, label=""];
+MI -> A [style=dashed, label=""];
+MI -> SB [style=dashed, label=""];
+E -> A [style=dashed, label=""];
+AD -> A [style=dashed, label=""];
+P -> B [style=dashed, label=""];
+ID -> P [style=dashed, label=""];
+C -> P [style=dashed, label=""];
+L -> P [style=dashed, label=""];
+AS -> P [style=dashed, label=""];
+MI -> P [style=dashed, label=""];
+E -> P [style=dashed, label=""];
+G -> P [style=dashed, label=""];
+AC -> P [style=dashed, label=""];
+AD -> P [style=dashed, label=""];
+CO -> P [style=dashed, label=""];
+R -> P [style=dashed, label=""];
+}

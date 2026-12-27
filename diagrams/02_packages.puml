@@ -1,0 +1,68 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle folder
+skinparam linetype polyline
+package "Presentation" {
+package "SS01 / UI" as UI
+}
+package "Application" {
+package "SS02 / Application" as APP
+}
+package "Business" {
+package "SS03 Identity" as ID
+package "SS04 Content" as C
+package "SS05 Learning" as L
+package "SS06 Assessment" as AS
+package "SS07 Mission" as MI
+package "SS08 Evaluation" as E
+package "SS09 Gamification" as G
+package "SS10 Achievement" as AC
+package "SS11 Adaptive" as AD
+package "SS13 Communication" as CO
+package "SS14 Reporting" as R
+}
+package "Infrastructure" {
+package "SS15 Persistence" as P
+package "SS12 Agent" as A
+package "SS16 Sandbox" as SB
+package "Media" as M
+package "Jobs" as J
+package "Backup" as B
+}
+UI ..> APP
+APP ..> ID : authorize
+APP ..> C
+APP ..> L
+APP ..> AS
+APP ..> MI
+APP ..> E
+APP ..> G
+APP ..> AC
+APP ..> AD
+APP ..> CO
+APP ..> R
+APP ..> P : transaction
+APP ..> J
+L ..> C
+L ..> G
+AS ..> C
+C ..> M
+MI ..> A
+MI ..> SB
+E ..> A
+AD ..> A
+P ..> B
+ID ..> P
+C ..> P
+L ..> P
+AS ..> P
+MI ..> P
+E ..> P
+G ..> P
+AC ..> P
+AD ..> P
+CO ..> P
+R ..> P
+@enduml

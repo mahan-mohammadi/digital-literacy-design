@@ -1,0 +1,990 @@
+
+% !TeX program = xelatex
+\documentclass[14pt,a4paper]{extarticle}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,xcolor,tikz,graphicx,pdflscape}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{hyperref}
+\usepackage{xepersian}
+
+% Fonts
+\settextfont[
+  Path=fonts/,
+  Extension=.ttf,
+  UprightFont=BNazanin
+]{BNazanin}
+
+\setlatintextfont{Latin Modern Roman}
+
+% Persian punctuation
+\newfontfamily\persianpunctfont[Script=Arabic]{Amiri}
+\newcommand{\faComma}{{\persianpunctfont\char"060C}}
+\newcommand{\faDecimalSeparator}{{\persianpunctfont\char"066B}}
+
+\pdfstringdefDisableCommands{%
+  \def\faComma{،}%
+  \def\faDecimalSeparator{٫}%
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.2}
+\setcounter{tocdepth}{3}
+
+\newcommand{\markphrase}[2]{\underline{#2}\textsuperscript{\lr{#1}}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+{\Large دانشگاه شهرکرد گروه مهندسی کامپیوتر\par}
+
+\vspace{2cm}
+
+{\Huge\bfseries طراحی معماری نرم‌افزار\par}
+
+\vspace{.6cm}
+
+{\LARGE سامانه هوشمند آموزش سواد دیجیتال با گیمیفیکیشن\par}
+
+\vspace{.6cm}
+
+{\large\lr{Software Architecture Design -- Chapter 6}\par}
+
+\vfill
+
+درس تحلیل و طراحی سیستم‌ها\par
+استاد: دکتر لیلا صمیمی دهکردی\par
+اعضای تیم: ماهان محمدی و محمدعلی حسینی\par
+نیمسال اول ۱۴۰۵ ۱۴۰۶\par
+
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% --------------------------------------------------
+\section{تعیین اهداف طراحی معماری (\lr{6.3.1})}
+% --------------------------------------------------
+
+این بخش معماری پیشنهادی سامانه آموزش سواد دیجیتال را بر پایه سند نیازمندی‌ها (نسخه \lr{0.1} فصل چهارم) و مدل دامنه فصل پنجم طراحی می‌کند. منابع روش: فصل ششم ترجمه فارسی کتاب کانگ، شکل \lr{6-1} (صفحه چاپی \lr{154})، شکل \lr{6-2} (\lr{156})، شکل \lr{6-3} (\lr{161})، بخش \lr{6.3.5} (\lr{170})، شکل \lr{6-11} (\lr{172}) و بخش \lr{6.5}؛ و دستور کار استاد، صفحه \lr{4}. این گزارش طراحی منطقی است، نه پیاده‌سازی یا نتیجه آزمون. تصمیم‌های معماری پیشنهادی هستند و نیازمند بازبینی اعضای تیم‌اند.
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.1\linewidth}
+>{\raggedleft\arraybackslash}p{0.2\linewidth}
+>{\raggedleft\arraybackslash}p{0.26\linewidth}
+>{\raggedleft\arraybackslash}p{0.35\linewidth}
+}
+\toprule
+\textbf{شناسه} & \textbf{هدف} & \textbf{نیازمندی مرتبط} & \textbf{اثر مورد انتظار} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{شناسه} & \textbf{هدف} & \textbf{نیازمندی مرتبط} & \textbf{اثر مورد انتظار} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{DG01} & صحت آموزش و ارزیابی &
+\lr{R4.5-9}، \lr{R5.10-13}، \lr{R6.6-9}، \lr{NFR7.1-4} &
+تفکیک ارزیابی قاعده‌مند، پیشنهاد عامل و تأیید نهایی مدرس. \\
+\addlinespace[2pt]
+
+\lr{DG02} & امنیت و حریم خصوصی &
+\lr{R1.7}، \lr{NFR1.1-4,6}، \lr{NFR7.5} &
+کنترل مجوز در سرور و در سطح منبع؛ کمینه‌سازی داده ارسالی به عامل. \\
+\addlinespace[2pt]
+
+\lr{DG03} & ایمنی مأموریت &
+\lr{R5.6,17}، \lr{NFR1.5}، \lr{NFR7.6} &
+مرز اجرای ایزوله و تأیید محیط پیش از عرضه؛ بدون دسترسی به داده واقعی. \\
+\addlinespace[2pt]
+
+\lr{DG04} & سازگاری نمره و امتیاز &
+\lr{R9.5,8,20}، \lr{R15.8}، \lr{NFR3.1-3} &
+ثبت اتمی نتیجه و آثار مرتبط؛ کلید یکتای رویداد و اصلاح قابل ردیابی. \\
+\addlinespace[2pt]
+
+\lr{DG05} & تغییرپذیری قواعد پاداش &
+\lr{R9}، \lr{R10}، \lr{NFR6.1} &
+تمرکز قواعد در گیمیفیکیشن و عدم تکرار در ارزیابی. \\
+\addlinespace[2pt]
+
+\lr{DG06} & تعویض مدل هوش مصنوعی &
+\lr{NFR6.3}، \lr{R7} &
+واسط مستقل مدل و اعتبارسنجی ساختار خروجی. \\
+\addlinespace[2pt]
+
+\lr{DG07} & تحمل اختلال عامل &
+\lr{NFR5.2} &
+کارهای طولانی و وابسته به عامل جدا شوند؛ محتوای موجود و سوابق قابل مشاهده بمانند. \\
+\addlinespace[2pt]
+
+\lr{DG08} & حفظ نسخه و سوابق &
+\lr{R14.1-10}، \lr{NFR3.5} &
+هویت پایدار دوره، نسخه‌های غیرقابل ویرایش و تلاش وابسته به نسخه اصلی. \\
+\addlinespace[2pt]
+
+\lr{DG09} & کارایی &
+\lr{NFR2.1-5} &
+تفکیک پردازش سنگین، مسیر خواندن رتبه و محتوای رسانه‌ای؛ سنجش بار لازم است. \\
+\addlinespace[2pt]
+
+\lr{DG10} & کاربردپذیری &
+\lr{NFR4.1-5} &
+لایه نمایش مستقل با وضعیت روشن ارزیابی و پیشرفت. \\
+\addlinespace[2pt]
+
+\lr{DG11} & بازیابی اطلاعات &
+\lr{NFR3.4}، \lr{NFR5.1,3} &
+پشتیبان‌گیری و آزمون بازیابی در چارچوب ماندگاری. \\
+\addlinespace[2pt]
+
+\lr{DG12} & سادگی و نگهداری &
+\lr{C5}، \lr{NFR6.2,4} &
+هسته یکپارچه ماژولار و واسط‌های محدود؛ بدون توزیع غیرضروری. \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+اولویت: صحت آموزشی؛ امنیت و ایمنی؛ سازگاری و بازیابی؛ کاربردپذیری؛ استقلال عامل؛ تغییرپذیری؛ کارایی. اهداف عددی فصل چهارم هنوز فرض طراحی هستند، نه کارایی اثبات‌شده. محدودیت تیم دونفره بر سادگی گزارش و انتخاب معماری اثر دارد و الزام تعداد سرورها نیست.
+
+% --------------------------------------------------
+\section{تعیین نوع سیستم (\lr{6.3.2})}
+% --------------------------------------------------
+
+مطابق شکل \lr{6-2}، رفتار غالب سامانه تعاملی است: کنشگر درخواست می‌دهد، سامانه وضعیت فرایند را بررسی و پاسخ می‌دهد. رفتار برخی زیرسیستم‌ها متفاوت است. نوع رفتار با سبک معماری یا نحوه استقرار یکی نیست.
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.23\linewidth}
+>{\raggedleft\arraybackslash}p{0.33\linewidth}
+>{\raggedleft\arraybackslash}p{0.36\linewidth}
+}
+\toprule
+\textbf{نوع سیستم} & \textbf{نمونه در پروژه} & \textbf{دلیل} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{نوع سیستم} & \textbf{نمونه در پروژه} & \textbf{دلیل} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{Interactive} & حساب، دوره، تمرین، امتحان، اعتراض &
+تعامل درخواست و پاسخ با دانشجو، مدرس یا مدیر \\
+\addlinespace[2pt]
+
+\lr{Event-Driven} & اجرای مأموریت و واکنش به قطعی شدن نتیجه &
+رفتار وابسته به حالت و رویداد؛ نه لزوماً نیازمند پیام‌گزار توزیع‌شده \\
+\addlinespace[2pt]
+
+\lr{Transformational} & تصحیح، محاسبه امتیاز و تولید گزارش یا محیط &
+تبدیل ورودی و معیار به نتیجه مشخص \\
+\addlinespace[2pt]
+
+\lr{Object Persistence} & ماندگاری حساب‌ها، نسخه‌ها، سوابق، امتیازات &
+ذخیره و بازیابی اشیای کسب‌وکار \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+% --------------------------------------------------
+\section{انتخاب و اعمال سبک معماری (\lr{6.3.3-6.3.4})}
+% --------------------------------------------------
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.29\linewidth}
+>{\raggedleft\arraybackslash}p{0.19\linewidth}
+>{\raggedleft\arraybackslash}p{0.44\linewidth}
+}
+\toprule
+\textbf{سبک} & \textbf{تناسب} & \textbf{دلیل انتخاب یا عدم انتخاب} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{سبک} & \textbf{تناسب} & \textbf{دلیل انتخاب یا عدم انتخاب} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{N-Tier} & زیاد؛ سبک اصلی &
+سیستم تعاملی و جداسازی نمایش و کسب‌وکار \\
+\addlinespace[2pt]
+
+\lr{Client-Server} & زیاد؛ مکمل &
+دریافت خدمت از سامانه مرکزی از طریق شبکه \\
+\addlinespace[2pt]
+
+\lr{Main Program / Subroutines} & موضعی &
+مناسب محاسبات تبدیلی داخلی \\
+\addlinespace[2pt]
+
+\lr{Event-Driven} & موضعی &
+کنترل رفتار وابسته به حالت؛ بدون تحمیل توزیع سراسری \\
+\addlinespace[2pt]
+
+\lr{Persistence Framework} & زیاد؛ مکمل &
+پنهان‌سازی ذخیره‌سازی و حفاظت از منطق دامنه \\
+\addlinespace[2pt]
+
+\lr{Peer-to-Peer} & کم &
+نیاز به ارائه مستقیم خدمت بین کاربران نیست \\
+\addlinespace[2pt]
+
+\lr{Blackboard} & کم &
+حل مسئله مشترک توسط اجزای هوشمند مستقل الزام نشده است \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+بر اساس نگاشت شکل \lr{6-3}، معماری چندلایه ماژولار با هسته یکپارچه و چارچوب ماندگاری پیشنهاد می‌شود. در هسته، زیرسیستم‌ها ماژول منطقی‌اند، نه الزاماً فرایند یا خدمت مستقل. اجرای محیط مأموریت باید از هسته ایزوله باشد؛ عامل هوشمند نیز مرز واسطی مستقل دارد و امکان استقرار جداگانه آن حفظ می‌شود. این ترکیب به معنی طراحی یک سبک کاملاً جدید نیست. چهار لایه منطقی الزام چهار سرور فیزیکی ندارد.
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.22\linewidth}
+>{\raggedleft\arraybackslash}p{0.39\linewidth}
+>{\raggedleft\arraybackslash}p{0.31\linewidth}
+}
+\toprule
+\textbf{لایه} & \textbf{مسئولیت} & \textbf{علت} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{لایه} & \textbf{مسئولیت} & \textbf{علت} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{Presentation} & پنل دانشجو، مدرس و مدیر & تغییر ظاهر مستقل از قواعد \\
+\addlinespace[2pt]
+
+\lr{Application} & کنترل مجوز، جریان فرایند و تراکنش &
+هماهنگی بدون انتقال قواعد آموزشی به رابط کاربر \\
+\addlinespace[2pt]
+
+\lr{Business} & ماژول‌های دامنه و قواعد & صحت و تمرکز مسئولیت‌ها \\
+\addlinespace[2pt]
+
+\lr{Infrastructure} & ماندگاری، عامل، رسانه، محیط ایزوله و کارهای پردازشی &
+جداسازی وابستگی فنی \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+\begin{center}
+\includegraphics[width=.98\linewidth,height=.74\textheight,keepaspectratio]{diagrams/01_architecture.png}
+
+\par\small \lr{ARCH01}  نمای معماری منطقی؛ پیکان جهت درخواست خدمت است.
+\end{center}
+
+\subsection{مقایسه نحوه استقرار}
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.25\linewidth}
+>{\raggedleft\arraybackslash}p{0.33\linewidth}
+>{\raggedleft\arraybackslash}p{0.34\linewidth}
+}
+\toprule
+\textbf{معیار} & \textbf{هسته یکپارچه ماژولار} & \textbf{ریزخدمت‌ها} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{معیار} & \textbf{هسته یکپارچه ماژولار} & \textbf{ریزخدمت‌ها} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+توسعه و استقرار & ساده‌تر & پیچیدگی هماهنگی و استقرار مستقل \\
+\addlinespace[2pt]
+
+سازگاری نمره و امتیاز & تراکنش محلی در هسته امکان‌پذیر است &
+نیازمند هماهنگی بین خدمات \\
+\addlinespace[2pt]
+
+مقیاس‌پذیری مستقل & محدودتر؛ عامل قابل جداسازی &
+بیشتر، با هزینه عملیاتی \\
+\addlinespace[2pt]
+
+تناسب با تیم کوچک & زیاد & کمتر \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+تصمیم پیشنهادی: هسته یکپارچه ماژولار، عامل با واسط مستقل و محیط اجرا با مرز ایمنی. این تصمیم برای توسعه احتمالی است و فناوری پایگاه داده، چارچوب وب، مدل هوش مصنوعی و زیرساخت را تعیین نمی‌کند. معماری کاملاً بسته نیست: کنترل کاربرد برای تراکنش و کارهای پردازشی مستقیماً از واسط‌های زیرساخت استفاده می‌کند.
+
+% --------------------------------------------------
+\section{تعیین وظایف، واسط‌ها و تعامل زیرسیستم‌ها (\lr{6.3.5})}
+% --------------------------------------------------
+
+\subsection{تخصیص مسئولیت‌ها و نیازمندی‌ها}
+
+شناسه‌های زیرسیستم در تمام نماها یکسان‌اند. ماژول‌ها مالک قواعد و داده‌های مربوط به خود هستند؛ ماندگاری زیرساخت مشترک است اما مجوز دسترسی به داده از مسئولیت کسب‌وکار حذف نمی‌شود. گزارش‌گیری فقط نمای خواندنی مجاز دریافت می‌کند.
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.14\linewidth}
+>{\raggedleft\arraybackslash}p{0.24\linewidth}
+>{\raggedleft\arraybackslash}p{0.14\linewidth}
+>{\raggedleft\arraybackslash}p{0.13\linewidth}
+>{\raggedleft\arraybackslash}p{0.12\linewidth}
+>{\raggedleft\arraybackslash}p{0.14\linewidth}
+}
+\toprule
+\textbf{شناسه / زیرسیستم} & \textbf{وظایف} & \textbf{نیازمندی} & \textbf{ورودی} & \textbf{خروجی} & \textbf{ارتباط} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{شناسه / زیرسیستم} & \textbf{وظایف} & \textbf{نیازمندی} & \textbf{ورودی} & \textbf{خروجی} & \textbf{ارتباط} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{SS01} نمایش &
+نمایش پنل‌ها، ورود داده، نمایش وضعیت و خطا &
+\lr{NFR4}، \lr{IF01-12} &
+عمل کاربر & صفحه و نتیجه & \lr{SS02} \\
+\addlinespace[2pt]
+
+\lr{SS02} کنترل کاربرد &
+کنترل جریان، مجوز، تراکنش، هماهنگی کارها و ثبت آثار &
+\lr{R1-R15}، \lr{NFR3} &
+درخواست دارای زمینه هویت & نتیجه یا وضعیت انتظار &
+\lr{SS03-SS16}، کارهای پردازشی \\
+\addlinespace[2pt]
+
+\lr{SS03} هویت و دسترسی &
+ثبت‌نام، تأیید، ورود، مسدودسازی، بررسی مجوز &
+\lr{R1}، \lr{NFR1.1-4} &
+هویت، نقش، منبع و عملیات & مجوز یا رد & \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{SS04} محتوا و نسخه &
+ایجاد، بررسی انتشار، نسخه، محور، ویدئو و قواعد مصوب &
+\lr{R2}، \lr{R14.1-3,5,8} &
+محتوا و تصمیم مدیر & نسخه، وضعیت، قواعد &
+\lr{SS15}، \lr{Media} \\
+\addlinespace[2pt]
+
+\lr{SS05} مسیر یادگیری &
+ثبت‌نام، احراز پیش‌نیاز و لیگ، پیشرفت، انتقال نسخه، تکمیل &
+\lr{R3}، \lr{R14.4,9,10}، \lr{R9.14-15} &
+ثبت‌نام، نتیجه قطعی، نسخه و لیگ &
+مجوز، پیشرفت، نتیجه تکمیل &
+\lr{SS04}، \lr{SS09}، \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{SS06} تمرین و امتحان &
+تعریف سؤال و گزینه، بانک سؤال، انتخاب آزمون جدید، ثبت پاسخ &
+\lr{R4.1-4,10-11}، \lr{R6.1-5,10,12-15} &
+سؤال، پاسخ، تلاش & سوابق تلاش و پاسخ &
+\lr{SS04}، \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{SS07} مأموریت &
+سناریو، محیط، تأیید مدرس، ثبت اقدامات، راهنمایی و تلاش جدید &
+\lr{R5.1-9,13-14,17-20} &
+سناریو، معیار، اقدام، تلاش &
+محیط تأییدشده و سابقه عملکرد &
+\lr{SS12}، \lr{SS15}، \lr{SS16} \\
+\addlinespace[2pt]
+
+\lr{SS08} ارزیابی و اعتراض &
+ارزیابی قاعده‌مند، پیشنهاد عامل، تأیید و اصلاح، اعتراض دو مرحله‌ای &
+\lr{R4.5-10}، \lr{R5.10-12}، \lr{R6.6-9,16}، \lr{R15} &
+پاسخ، عملکرد، معیار، تصمیم مجاز &
+نتیجه اولیه یا قطعی و سابقه اصلاح &
+\lr{SS12}، \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{SS09} گیمیفیکیشن &
+محاسبه پاداش، جریمه، امتیاز مدرس، لیگ و رتبه و ثبت رویداد &
+\lr{R9}، \lr{R10}، \lr{R4.12}، \lr{R5.15-16}، \lr{R6.11}، \lr{R12.7} &
+نتیجه قطعی، قواعد، ارزیابی تدریس &
+امتیاز، لیگ، رتبه و رویداد & \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{SS10} دستاوردها &
+صدور و نگهداری گواهی و نشان؛ بازبینی بعد از اعتراض &
+\lr{R11}، \lr{R15.8} &
+نتیجه تکمیل و امتیاز نهایی دوره &
+دستاورد واجد شرایط & \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{SS11} یادگیری تطبیقی &
+گفت‌وگو، ضعف، قواعد جبرانی، پیشنهاد و ارزیابی مجدد &
+\lr{R7.1-5}، \lr{R8} &
+محتوا و سوابق مجاز، قواعد &
+پاسخ، ضعف، پیشنهاد و وضعیت &
+\lr{SS12}، \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{SS12} عامل هوشمند &
+تولید پاسخ، محیط، تمرین جبرانی و ارزیابی پیشنهادی &
+\lr{R5.5,11,14}، \lr{R7}، \lr{R8.4-5}، \lr{NFR7} &
+درخواست محدود و معیار &
+پیشنهاد ساختاریافته یا خطا &
+\lr{Model Adapter}؛ بدون دسترسی مستقیم به داده \\
+\addlinespace[2pt]
+
+\lr{SS13} ارتباطات آموزشی &
+پرسش و پاسخ، نظر و ارزیابی مدرس؛ احراز شرط ارزیابی &
+\lr{R12} &
+پرسش، پاسخ، نظر، ثبت‌نام معتبر &
+ارتباط و ارزیابی ثبت‌شده &
+\lr{SS15}؛ آثار امتیاز از \lr{SS02} به \lr{SS09} \\
+\addlinespace[2pt]
+
+\lr{SS14} گزارش‌گیری &
+گزارش مجاز پیشرفت، خطاهای رایج، عملکرد و آمار &
+\lr{R13}، \lr{R10.14} &
+محدوده و مجوز گزارش & گزارش آماری &
+\lr{SS15}، کنترل مجوز \lr{SS02/03} \\
+\addlinespace[2pt]
+
+\lr{SS15} ماندگاری &
+ذخیره، بازیابی، تراکنش، پشتیبان‌گیری و بازیابی &
+\lr{NFR3}، \lr{NFR6.4}، \lr{NFR5.3} &
+داده یا درخواست خواندن/نوشتن &
+داده یا نتیجه ثبت & انباره داده و \lr{Backup} \\
+\addlinespace[2pt]
+
+\lr{SS16} اجرای ایزوله &
+اجرای محیط تأییدشده با حالت و ورودی محدود؛ بدون داده واقعی &
+\lr{R5.7,17}، \lr{NFR1.5} &
+محیط تأییدشده و عمل مجاز &
+وضعیت جدید و اثر آموزشی &
+\lr{SS07}؛ بدون دسترسی مستقیم به \lr{SS15} \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+\subsection{واسط‌های معماری}
+
+شناسه‌های \lr{AI01} تا \lr{AI16} در این جدول به معنی واسط معماری‌اند. ترتیب ورودی‌ها مفهومی است و قالب شبکه یا امضای برنامه‌نویسی انتخاب نشده است. در درخواست‌های محافظت‌شده، هویت و زمینه مجوز پیش‌شرط است؛ در نتیجه نامعتبر، خطای قابل تشخیص بدون تغییر ناخواسته وضعیت بازگردانده می‌شود.
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.1\linewidth}
+>{\raggedleft\arraybackslash}p{0.32\linewidth}
+>{\raggedleft\arraybackslash}p{0.25\linewidth}
+>{\raggedleft\arraybackslash}p{0.25\linewidth}
+}
+\toprule
+\textbf{شناسه} & \textbf{نام واسط / مالک} & \textbf{ورودی} & \textbf{خروجی} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{شناسه} & \textbf{نام واسط / مالک} & \textbf{ورودی} & \textbf{خروجی} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{AI01} & \lr{Authenticate}\par \lr{SS03} & اعتبار حساب & هویت معتبر یا رد \\
+\addlinespace[2pt]
+
+\lr{AI02} & \lr{Authorize}\par \lr{SS03} & هویت، عملیات، منبع & مجاز/غیرمجاز \\
+\addlinespace[2pt]
+
+\lr{AI03} & \lr{CheckEligibility}\par \lr{SS05} & دانشجو، دوره و هدف دسترسی & نتیجه پیش‌نیاز/لیگ \\
+\addlinespace[2pt]
+
+\lr{AI04} & \lr{PublishCourse}\par \lr{SS04} & نسخه و تصمیم مدیر & انتشار/رد با دلیل \\
+\addlinespace[2pt]
+
+\lr{AI05} & \lr{GenerateMission}\par \lr{SS12} & هدف، سناریو، معیار & محیط پیشنهادی یا خطا \\
+\addlinespace[2pt]
+
+\lr{AI06} & \lr{ExecuteMissionAction}\par \lr{SS16} & تلاش، محیط تأییدشده، اقدام & وضعیت جدید/رد \\
+\addlinespace[2pt]
+
+\lr{AI07} & \lr{EvaluateResponse}\par \lr{SS08} & پاسخ و معیار مصوب & پیشنهاد/نتیجه قاعده‌مند \\
+\addlinespace[2pt]
+
+\lr{AI08} & \lr{EvaluateMission}\par \lr{SS08} & دنباله تصمیم‌ها و معیار & پیشنهاد و بازخورد \\
+\addlinespace[2pt]
+
+\lr{AI09} & \lr{FinalizeGrade}\par \lr{SS08} & شناسه ارزیابی و تصمیم مجاز & نتیجه قطعی یا رد \\
+\addlinespace[2pt]
+
+\lr{AI10} & \lr{ApplyPointEvent}\par \lr{SS09} & شناسه یکتا، منبع قطعی، قاعده & رویداد و امتیاز/لیگ \\
+\addlinespace[2pt]
+
+\lr{AI11} & \lr{CheckAchievements}\par \lr{SS10} & تکمیل و امتیاز نهایی دوره & گواهی/نشان یا عدم احراز \\
+\addlinespace[2pt]
+
+\lr{AI12} & \lr{RecommendRemedial}\par \lr{SS11} & ضعف، مهارت، قاعده & پیشنهاد/عدم پیشنهاد \\
+\addlinespace[2pt]
+
+\lr{AI13} & \lr{ReviewAppeal}\par \lr{SS08} & اعتراض، مرحله، تصمیم & نتیجه بررسی و تغییر نمره \\
+\addlinespace[2pt]
+
+\lr{AI14} & \lr{GenerateReport}\par \lr{SS14} & محدوده و مجوز & گزارش مجاز \\
+\addlinespace[2pt]
+
+\lr{AI15} & \lr{MigrateCourseVersion}\par \lr{SS05} & نسخه جدید و ثبت‌نام & وضعیت انتقال و حفظ سوابق \\
+\addlinespace[2pt]
+
+\lr{AI16} & \lr{SaveLearningRecord}\par \lr{SS15} & رکورد معتبر، زمینه تراکنش & ثبت/خطا \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+\subsection{طراحی داخلی عامل هوشمند}
+
+عامل چهار وظیفه منطقی دارد و الزاماً چهار مدل مستقل نیست. هماهنگ‌کننده، نوع درخواست و اطلاعات مجاز را بررسی و مدل را از طریق واسط قابل تعویض فراخوانی می‌کند. خروجی ساختاریافته باید از نظر قالب و معیار آموزشی کنترل شود. پاسخ به دانشجو در تمرین و امتحان طبق \lr{R7.6} و \lr{R7.7} در سمت کاربرد ممنوع است. سابقه گفت‌وگو در \lr{SS11} نگهداری می‌شود؛ عامل فقط زمینه مجاز دریافت می‌کند. عامل نمی‌تواند نمره را قطعی کند، امتیاز یا لیگ را تغییر دهد یا مستقیماً به انباره داده دسترسی داشته باشد.
+
+\begin{center}
+\includegraphics[width=.98\linewidth,height=.74\textheight,keepaspectratio]{diagrams/03_agent.png}
+
+\par\small \lr{ARCH02} --- نمای داخلی عامل؛ فراخوانی مدل فقط از واسط مدل.
+\end{center}
+
+\subsection{محیط مأموریت و گیمیفیکیشن}
+
+پیشنهاد طراحی برای محیط مأموریت استفاده از ساختارهای تعاملی محدود و اعتبارسنجی‌شده است؛ اجرای مستقیم کد تولیدشده در هسته مجاز نیست. محیط پس از بررسی مدرس ارائه می‌شود و فقط وضعیت فرضی و اقدامات آموزشی را تولید می‌کند. در صورت شکست، محیط جدید با همان هدف تولید و دوباره تأیید می‌شود.
+
+گیمیفیکیشن تنها مرجع اعمال پاداش و جریمه است. رویداد معتبر از نتیجه قطعی یا ارزیابی مدرس به آن می‌رسد؛ موتور امتیاز طبق قواعد مصوب رویداد را در دفتر امتیاز ثبت و لیگ و رتبه را تعیین می‌کند. برای هر گروه ده لیگ با فاصله \lr{200} امتیاز و رتبه مشترک برای امتیاز مساوی حفظ می‌شود. گواهی و نشان مهارت در \lr{SS10} مستقل از تولید پیشنهاد عامل بررسی می‌شوند.
+
+\subsection{تعامل نمونه: مأموریت و ثبت نتیجه}
+
+ابتدا \lr{SS02} هویت و مجوز را از \lr{SS03} و شرایط آموزشی را از \lr{SS05} بررسی می‌کند. \lr{SS07} محیط تأییدشده را انتخاب و \lr{SS16} آن را آماده می‌کند. هر اقدام دانشجو از \lr{SS07} به محیط ارسال و نتیجه و ترتیب اقدام از طریق \lr{SS15} ثبت می‌شود. پس از ارسال نهایی، \lr{SS08} اقدامات دارای معیار مشخص را ارزیابی و پیشنهاد تکمیلی را از \lr{SS12} دریافت می‌کند. نمره پیشنهادی ثبت می‌شود اما قطعی نیست. مدرس پس از بررسی آن را تأیید یا اصلاح می‌کند. \lr{SS02} در یک تراکنش کوتاه نتیجه قطعی، پیشرفت و جریمه احتمالی را هماهنگ می‌کند. اگر همه شرایط دوره تکمیل شوند، فرایند مستقل تکمیل دوره آثار پاداش و دستاورد را بررسی می‌کند. اگر مأموریت ناموفق باشد، پس از ثبت نتیجه، آماده‌سازی محیط جدید و تأیید مدرس آغاز می‌شود.
+
+درخواست تکراری با کلید رویداد یکتا نباید اثر امتیازی دوباره داشته باشد. انتظار مدل یا تأیید مدرس نباید تراکنش باز را طولانی کند. اگر عامل در دسترس نباشد، ارزیابی در انتظار یا خطای قابل بازیابی باقی می‌ماند؛ محتوای موجود و سوابق قابل مشاهده‌اند.
+
+\begin{center}
+\includegraphics[width=.98\linewidth,height=.74\textheight,keepaspectratio]{diagrams/04_mission_flow.png}
+
+\par\small \lr{ARCH03} جریان تعامل زیرسیستم‌ها؛ نمودار تفصیلی توالی کلاس‌ها نیست.
+\end{center}
+
+\subsection{نمودار بسته و قواعد وابستگی}
+
+نمودار بسته سازمان‌دهی منطقی مصنوعات و جهت وابستگی را نشان می‌دهد، در حالی که \lr{ARCH01} نمای ساختاری اجزا است. پیکان خط‌چین از بسته استفاده‌کننده به واسط عمومی بسته مورد استفاده رسم شده است. وابستگی به جزئیات خصوصی مجاز نیست؛ نمودار بسته به معنای استقرار فیزیکی نیست.
+
+\clearpage
+\begin{landscape}
+
+\begin{center}
+\includegraphics[width=.98\linewidth,height=.74\textheight,keepaspectratio]{diagrams/02_packages.png}
+
+\par\small \lr{PKG01} نمودار بسته و جهت وابستگی‌ها.
+\end{center}
+
+\end{landscape}
+\clearpage
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.45\linewidth}
+>{\raggedleft\arraybackslash}p{0.47\linewidth}
+}
+\toprule
+\textbf{مسیر وابستگی} & \textbf{قاعده} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{مسیر وابستگی} & \textbf{قاعده} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{Presentation -> Application} &
+مجاز؛ بدون دسترسی مستقیم به ماندگاری یا مدل \lr{AI} \\
+\addlinespace[2pt]
+
+\lr{Application -> Business} &
+مجاز؛ هماهنگی عملیات از واسط‌های عمومی \\
+\addlinespace[2pt]
+
+\lr{Application -> Infrastructure} &
+فقط تراکنش و کارهای پردازشی \\
+\addlinespace[2pt]
+
+\lr{Business -> Infrastructure} &
+فقط واسط عمومی مربوط؛ بدون افشای جزئیات ذخیره \\
+\addlinespace[2pt]
+
+\lr{Learning -> Content / Gamification} &
+خواندن اطلاعات دوره و لیگ از واسط عمومی \\
+\addlinespace[2pt]
+
+\lr{Agent / Sandbox -> Persistence} &
+ممنوع؛ داده مجاز از فراخواننده دریافت شود \\
+\addlinespace[2pt]
+
+\lr{Infrastructure -> Presentation} &
+ممنوع؛ بدون وابستگی برگشتی \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+% --------------------------------------------------
+\section{بازبینی معماری و بررسی اصول طراحی (\lr{6.3.6، 6.5})}
+% --------------------------------------------------
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.18\linewidth}
+>{\raggedleft\arraybackslash}p{0.19\linewidth}
+>{\raggedleft\arraybackslash}p{0.26\linewidth}
+>{\raggedleft\arraybackslash}p{0.29\linewidth}
+}
+\toprule
+\textbf{اصل طراحی} & \textbf{محل کاربرد} & \textbf{شاهد یا دلیل} & \textbf{اصلاح یا آزمون لازم} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{اصل طراحی} & \textbf{محل کاربرد} & \textbf{شاهد یا دلیل} & \textbf{اصلاح یا آزمون لازم} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+طراحی برای تغییر & عامل، امتیاز، ماندگاری &
+واسط مدل و مالک واحد قواعد و ذخیره &
+آزمون جایگزینی مدل و تغییر قاعده بدون تغییر \lr{UI} \\
+\addlinespace[2pt]
+
+جداسازی دغدغه‌ها & چهار لایه &
+نمایش، هماهنگی، قواعد و زیرساخت جدا &
+رد منطق ارزیابی در رابط کاربر \\
+\addlinespace[2pt]
+
+پنهان‌سازی اطلاعات & واسط‌های عمومی &
+جزئیات مدل و پایگاه داده مخفی &
+محدودکردن دسترسی به داده و عملیات خصوصی \\
+\addlinespace[2pt]
+
+انسجام زیاد & ارزیابی، محتوا، گیمیفیکیشن &
+تمرکز مسئولیت‌های هم‌خانواده &
+کنترل بزرگ‌شدن کنترل‌کننده و تفکیک هماهنگ‌کننده‌ها \\
+\addlinespace[2pt]
+
+وابستگی کم & بسته‌ها و عامل &
+فراخوانی از طریق واسط؛ نبود وابستگی برگشتی عامل &
+بررسی چرخه‌ها و قراردادها در طراحی تفصیلی \\
+\addlinespace[2pt]
+
+سادگی & هسته ماژولار &
+عدم نیاز به \lr{16} خدمت مستقل &
+جداسازی فیزیکی فقط برای ایمنی یا نیاز اثبات‌شده \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+\subsection{بازبینی سناریوهای معماری}
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.24\linewidth}
+>{\raggedleft\arraybackslash}p{0.15\linewidth}
+>{\raggedleft\arraybackslash}p{0.53\linewidth}
+}
+\toprule
+\textbf{سناریو} & \textbf{هدف} & \textbf{رفتار مورد انتظار / معیار بررسی} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{سناریو} & \textbf{هدف} & \textbf{رفتار مورد انتظار / معیار بررسی} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+تغییر مدل \lr{AI} & \lr{DG06} &
+تغییر در واسط مدل؛ قواعد نمره و لیگ بدون تغییر \\
+\addlinespace[2pt]
+
+تغییر جریمه & \lr{DG05} &
+قاعده مصوب در \lr{SS09}؛ تولیدکننده نتیجه تغییر نکند \\
+\addlinespace[2pt]
+
+قطع سرویس عامل & \lr{DG07} &
+مشاهده محتوا و سوابق ادامه یابد؛ درخواست وابسته در انتظار قابل بازیابی \\
+\addlinespace[2pt]
+
+ارسال دوباره نتیجه & \lr{DG04} &
+یک اثر امتیازی برای یک رویداد؛ ثبت اتمی نتیجه و آثار \\
+\addlinespace[2pt]
+
+نسخه جدید & \lr{DG08} &
+تلاش قبلی به نسخه اصلی وابسته بماند؛ فعالیت تغییرنکرده معتبر \\
+\addlinespace[2pt]
+
+پذیرش اعتراض & \lr{DG01}، \lr{DG04} &
+نمره و آثار آن هماهنگ بازبینی شوند؛ سابقه اصلاح حفظ شود \\
+\addlinespace[2pt]
+
+محیط نامعتبر & \lr{DG03} &
+رد پیش از ارائه؛ عدم دسترسی به داده واقعی \\
+\addlinespace[2pt]
+
+دسترسی غیرمجاز گزارش & \lr{DG02} &
+رد درخواست در کنترل سرور و محدوده منبع \\
+\addlinespace[2pt]
+
+خرابی انباره & \lr{DG11} &
+آزمون بازیابی؛ هدف چهار ساعت پیشنهادی، اثبات نشده \\
+\addlinespace[2pt]
+
+بار و پاسخ‌گویی & \lr{DG09} &
+آزمون \lr{NFR2} با بار و شرایط مصوب؛ اعداد هنوز فرض \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+\subsection{ماتریس تخصیص کارکردی و کیفی}
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.23\linewidth}
+>{\raggedleft\arraybackslash}p{0.69\linewidth}
+}
+\toprule
+\textbf{گروه نیازمندی} & \textbf{مسئول اصلی و همکاران} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{گروه نیازمندی} & \textbf{مسئول اصلی و همکاران} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{R1} & \lr{SS03}، \lr{SS02} \\
+\addlinespace[2pt]
+
+\lr{R2} & \lr{SS04} \\
+\addlinespace[2pt]
+
+\lr{R3} & \lr{SS05}، \lr{SS04}، \lr{SS09} \\
+\addlinespace[2pt]
+
+\lr{R4} & \lr{SS06}، \lr{SS08}، \lr{SS09} \\
+\addlinespace[2pt]
+
+\lr{R5} & \lr{SS07}، \lr{SS08}، \lr{SS12}، \lr{SS16}، \lr{SS09} \\
+\addlinespace[2pt]
+
+\lr{R6} & \lr{SS06}، \lr{SS08}، \lr{SS09} \\
+\addlinespace[2pt]
+
+\lr{R7} & \lr{SS11}، \lr{SS12}، \lr{SS02}، \lr{SS08} \\
+\addlinespace[2pt]
+
+\lr{R8} & \lr{SS11}، \lr{SS12} \\
+\addlinespace[2pt]
+
+\lr{R9} & \lr{SS09}، \lr{SS05}، \lr{SS02} \\
+\addlinespace[2pt]
+
+\lr{R10} & \lr{SS09}، \lr{SS13}، \lr{SS14} \\
+\addlinespace[2pt]
+
+\lr{R11} & \lr{SS10} \\
+\addlinespace[2pt]
+
+\lr{R12} & \lr{SS13}، \lr{SS09} \\
+\addlinespace[2pt]
+
+\lr{R13} & \lr{SS14}، \lr{SS05}، \lr{SS06}، \lr{SS07}، \lr{SS08}، \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{R14} & \lr{SS04}، \lr{SS05}، \lr{SS15}، \lr{SS10} \\
+\addlinespace[2pt]
+
+\lr{R15} & \lr{SS08}، \lr{SS02}، \lr{SS05}، \lr{SS09}، \lr{SS10} \\
+\addlinespace[2pt]
+
+\lr{NFR1} & \lr{SS02}، \lr{SS03}، \lr{SS15}، \lr{SS16}، \lr{SS12} \\
+\addlinespace[2pt]
+
+\lr{NFR2} & \lr{SS01}، \lr{SS02}، \lr{SS09}، \lr{SS12}، \lr{SS15}، \lr{Media}، \lr{Jobs} \\
+\addlinespace[2pt]
+
+\lr{NFR3} & \lr{SS02}، \lr{SS09}، \lr{SS15}، \lr{SS04} \\
+\addlinespace[2pt]
+
+\lr{NFR4} & \lr{SS01}، \lr{SS02}، \lr{SS08}، \lr{SS09} \\
+\addlinespace[2pt]
+
+\lr{NFR5} & \lr{SS12}، \lr{SS15}، \lr{SS02}، \lr{Backup}، \lr{Jobs} \\
+\addlinespace[2pt]
+
+\lr{NFR6} & \lr{SS04}، \lr{SS09}، \lr{SS12}، \lr{SS15} \\
+\addlinespace[2pt]
+
+\lr{NFR7} & \lr{SS08}، \lr{SS12}، \lr{SS07}، \lr{SS16}، \lr{SS02} \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+\subsection{تصمیم‌های معماری و اصلاحات بازبینی}
+
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.13\linewidth}
+>{\raggedleft\arraybackslash}p{0.45\linewidth}
+>{\raggedleft\arraybackslash}p{0.34\linewidth}
+}
+\toprule
+\textbf{شناسه} & \textbf{تصمیم پیشنهادی} & \textbf{دلیل} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{شناسه} & \textbf{تصمیم پیشنهادی} & \textbf{دلیل} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\lr{ADR01} & هسته ماژولار چندلایه & سادگی و سازگاری \\
+\addlinespace[2pt]
+
+\lr{ADR02} & چهار لایه منطقی & جداسازی دغدغه‌ها \\
+\addlinespace[2pt]
+
+\lr{ADR03} & واسط مستقل مدل \lr{AI} & تغییرپذیری \\
+\addlinespace[2pt]
+
+\lr{ADR04} & محیط اجرای ایزوله & امنیت و ایمنی \\
+\addlinespace[2pt]
+
+\lr{ADR05} & مرکز واحد امتیازدهی & انسجام قواعد \\
+\addlinespace[2pt]
+
+\lr{ADR06} & جدایی پیشنهاد و نمره قطعی & صحت آموزشی \\
+\addlinespace[2pt]
+
+\lr{ADR07} & چارچوب ماندگاری & پنهان‌سازی \\
+\addlinespace[2pt]
+
+\lr{ADR08} & تراکنش کوتاه و شناسه یکتای رویداد & سازگاری \\
+\addlinespace[2pt]
+
+\lr{ADR09} & پردازش طولانی خارج تراکنش & تحمل اختلال و پاسخ‌گویی \\
+\addlinespace[2pt]
+
+\lr{ADR10} & حفظ تاریخچه نسخه و رویداد & ردیابی \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+در تجمیع طراحی، مسئولیت سابقه گفت‌وگو به \lr{SS11} داده شد، آثار ارزیابی مدرس از \lr{SS02} به \lr{SS09} هماهنگ می‌شود و دسترسی مستقیم \lr{Agent} و \lr{Sandbox} به ماندگاری ممنوع شد. مسیر ارزیابی قاعده‌مند پیش از پیشنهاد عامل در جریان نمونه تصریح شده است.
+
+% --------------------------------------------------
+\section{گزارش استفاده از مدل زبانی}
+% --------------------------------------------------
+
+\subsection{ثبت فصل ششم \lr{LLM-06-01}}
+
+تاریخ: ۲۲ آذر ۱۴۰۵؛ ابزار: \lr{ChatGPT}؛ مدل: \lr{GPT-6}. عضو هدایت‌کننده: [محمدعلی حسینی]؛ عضو بازبین: [ماهان محمدی]. کار اولیه: \lr{SRS} و مدل دامنه فصل‌های قبل؛ معماری هنوز انتخاب نشده بود. ورودی: اهداف و نیازمندی‌های فصل چهارم، مدل دامنه و فصل ششم کتاب و دستور استاد. درخواست واقعی کاربر: «مرحله بعد.» و پس از ارائه پیش‌نویس معماری «انجام بده». خروجی مؤثر: پیشنهاد معماری چندلایه ماژولار، ۱۶ زیرسیستم، واسط‌ها، نمودار بسته و بازبینی شش اصل.
+{\small
+\begin{longtable}{
+>{\raggedleft\arraybackslash}p{0.25\linewidth}
+>{\raggedleft\arraybackslash}p{0.23\linewidth}
+>{\raggedleft\arraybackslash}p{0.26\linewidth}
+>{\raggedleft\arraybackslash}p{0.18\linewidth}
+}
+\toprule
+\textbf{پیشنهاد مدل} & \textbf{وضعیت تصمیم تیم} & \textbf{دلیل و مرجع بررسی} & \textbf{محل اثر} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{پیشنهاد مدل} & \textbf{وضعیت تصمیم تیم} & \textbf{دلیل و مرجع بررسی} & \textbf{محل اثر} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+هسته ماژولار &
+درخواست تهیه گزارش؛ تأیید &
+نوع تعاملی، شکل \lr{6-3} و \lr{DG12} &
+\lr{ADR01}، \lr{ARCH01} \\
+\addlinespace[2pt]
+
+تفکیک عامل از قطعی‌کردن نمره &
+مطابق قاعده قبلاً تأییدشده؛ تایید &
+\lr{R4.9}، \lr{R5.12}، \lr{R6.8} &
+\lr{SS08/SS12} \\
+\addlinespace[2pt]
+
+تمرکز قواعد امتیاز &
+پیشنهاد؛ تایید &
+\lr{NFR6.1} و اصل انسجام &
+\lr{SS09}، \lr{ADR05} \\
+\addlinespace[2pt]
+
+ثبت اتمی و جلوگیری از اثر تکراری &
+پیشنهاد؛ تایید &
+\lr{NFR3.1-3} و \lr{DG04} &
+\lr{ADR08}، \lr{ARCH03} \\
+\addlinespace[2pt]
+
+\end{longtable}
+}
+
+نمونه پیش و پس: پیش از طراحی، مسئول اعمال امتیاز در چند گروه نیازمندی توصیف می‌شد؛ پس از طراحی، \lr{SS09} مالک قاعده و \lr{SS02} هماهنگ‌کننده آثار قطعی شد.
+
+\end{document}

@@ -1,0 +1,42 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle folder
+skinparam linetype polyline
+package "Before execution" {
+component "SS02: authorize" as Q
+component "SS05: eligibility" as L
+component "SS07: approved environment" as M
+}
+package "Execution" {
+component "SS16: run allowed action" as S
+component "SS07 / SS15: record decision" as P
+}
+package "Evaluation" {
+component "SS08: rule-based evaluation" as E
+component "SS12: proposed evaluation" as A
+component "Instructor: confirm / revise" as T
+}
+package "Finalization" {
+component "SS02: coordinate transaction" as TX
+component "SS05: update progress" as LP
+component "SS09: penalty if failed" as G
+component "SS15: commit" as DB
+component "SS07: new variant if failed" as N
+}
+Q --> L
+L --> M : eligible
+M --> S
+S --> P
+P --> S : next action
+P --> E : submit
+E --> A
+A --> T
+T --> TX
+TX --> LP
+TX --> G : failure only
+LP --> DB
+G --> DB
+DB --> N : failure only
+@enduml

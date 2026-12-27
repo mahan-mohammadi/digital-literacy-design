@@ -1,0 +1,39 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=.2, nodesep=.25, ranksep=.48, fontname="DejaVu Sans", compound=true];
+node [shape=box, style="rounded,filled", fillcolor="#f8fafc", color="#64748b", fontname="DejaVu Sans", fontsize=12];
+edge [color="#64748b", fontname="DejaVu Sans", fontsize=10, arrowsize=.7];
+subgraph cluster_0 { label="Presentation"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+UI [label="SS01 / Presentation", shape=box];
+}
+subgraph cluster_1 { label="Application"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+APP [label="SS02 / Workflow control", shape=box];
+}
+subgraph cluster_2 { label="Business"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+CORE [label="SS03-SS11, SS13-SS14 / Business modules", shape=box];
+}
+subgraph cluster_3 { label="Infrastructure"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+P [label="SS15 / Persistence", shape=box];
+A [label="SS12 / AI Agent", shape=box];
+SB [label="SS16 / Sandbox", shape=box];
+M [label="Media storage", shape=box];
+J [label="Job processing", shape=box];
+B [label="Backup and recovery", shape=box];
+}
+U [label="Student / Instructor / Admin", fillcolor="#e2e8f0"];
+DB [label="Data store", fillcolor="#e2e8f0"];
+LLM [label="AI model", fillcolor="#e2e8f0"];
+FILES [label="Media store", fillcolor="#e2e8f0"];
+U -> UI [style=solid, label="requests"];
+UI -> APP [style=solid, label=""];
+APP -> CORE [style=solid, label=""];
+CORE -> P [style=solid, label=""];
+CORE -> A [style=solid, label=""];
+CORE -> SB [style=solid, label=""];
+CORE -> M [style=solid, label=""];
+APP -> J [style=solid, label=""];
+APP -> P [style=solid, label="transaction"];
+P -> DB [style=solid, label=""];
+P -> B [style=solid, label=""];
+A -> LLM [style=solid, label=""];
+M -> FILES [style=solid, label=""];
+}
