@@ -1,0 +1,1185 @@
+\documentclass[14pt,a4paper]{extarticle}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\usepackage{hyperref}
+\usepackage{xepersian}
+
+\settextfont[
+    Path=fonts/,
+    Extension=.ttf,
+    UprightFont=BNazanin
+]{BNazanin}
+
+\setlatintextfont{TeX Gyre Termes}
+
+% Use Amiri only for the Persian comma (U+060C),
+% in case the document's main Persian font lacks this glyph.
+\newfontfamily\commafont[Script=Arabic]{Amiri}
+\newcommand{\faComma}{{\commafont\char"060C}}
+\newcommand{\faDecimalSeparator}{{\commafont\char"066B}}
+
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{2.5pt}
+\setcounter{tocdepth}{3}
+\begin{document}
+\begin{titlepage}
+\centering
+{\Large دانشگاه شهرکرد گروه مهندسی کامپیوتر\par}
+\vspace{2cm}
+{\Huge\bfseries سند توصیف نیازمندی‌های نرم‌افزار\par}
+\vspace{0.6cm}
+{\LARGE سامانه هوشمند آموزش سواد دیجیتال با گیمیفیکیشن\par}
+\vspace{0.6cm}
+{\large\lr{Software Requirements Specification (SRS)}\par}
+{\large\lr{IEEE Std 830-1998}\par}
+\vfill
+درس تحلیل و طراحی سیستم‌ها\par
+استاد: دکتر لیلا صمیمی دهکردی\par
+اعضای تیم: ماهان محمدی و محمدعلی حسیتی\par
+نیمسال اول ۱۴۰5 ۱۴۰۶\par
+\end{titlepage}
+\tableofcontents
+\clearpage
+\section{مقدمه (\lr{Introduction})}
+\subsection{هدف}
+این سند نیازمندی‌های کارکردی\faComma{} کیفی\faComma{} قواعد کسب‌وکار و محدودیت‌های سامانه هوشمند آموزش سواد دیجیتال را مشخص می‌کند و مبنای مدل‌سازی دامنه\faComma{} طراحی معماری\faComma{} استخراج موارد کاربرد و آزمون‌های احتمالی است. مخاطبان آن اعضای تیم\faComma{} استاد درس و بازبینان و توسعه‌دهندگان احتمالی هستند.
+\subsection{قلمرو}
+محصول پیشنهادی برای مرکز آموزش دانشگاه\faComma{} آموزش ویدئویی\faComma{} تمرین\faComma{} مأموریت سناریومحور\faComma{} امتحان\faComma{} عامل هوشمند\faComma{} بازخورد\faComma{} تمرین جبرانی\faComma{} امتیاز\faComma{} لیگ\faComma{} گواهی و نشان مهارت را ترکیب می‌کند. سه محور آموزشی حفاظت حساب\faComma{} حریم خصوصی و تشخیص پیام و اطلاعات مشکوک حفظ می‌شوند. دوره‌ها رایگان‌اند.
+\subsection{تعاریف و اختصارات}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.28\linewidth} >{\raggedleft\arraybackslash}p{0.65\linewidth}}
+
+\toprule \textbf{اصطلاح} & \textbf{تعریف} \\ \midrule \endfirsthead \toprule \textbf{اصطلاح} & \textbf{تعریف} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{SRS} & سند توصیف نیازمندی‌های نرم‌افزار \\ \addlinespace[2pt]
+
+\lr{Student} & دانشجوی استفاده‌کننده از سامانه \\ \addlinespace[2pt]
+
+\lr{Instructor} & مدرس تولیدکننده و ارزیاب آموزش \\ \addlinespace[2pt]
+
+\lr{Admin} & مدیر سامانه \\ \addlinespace[2pt]
+
+\lr{Course} & مجموعه ساختاریافته فعالیت‌های آموزشی \\ \addlinespace[2pt]
+
+\lr{Course Version} & نسخه مشخص محتوا و قواعد دوره \\ \addlinespace[2pt]
+
+\lr{Exercise} & فعالیت مرتبط با ویدئو \\ \addlinespace[2pt]
+
+\lr{Mission} & فعالیت سناریومحور در محیط فرضی تعاملی \\ \addlinespace[2pt]
+
+\lr{Exam} & ارزیابی پایانی دوره \\ \addlinespace[2pt]
+
+\lr{Attempt} & تلاش ثبت‌شده برای انجام فعالیت \\ \addlinespace[2pt]
+
+\lr{Prerequisite} & شرط آموزشی لازم برای دسترسی \\ \addlinespace[2pt]
+
+\lr{Remedial Exercise} & تمرین جبرانی مرتبط با مهارت یا خطای مشخص \\ \addlinespace[2pt]
+
+\lr{AI Agent} & عامل هوشمند آموزش\faComma{} شبیه‌سازی و ارزیابی اولیه \\ \addlinespace[2pt]
+
+\lr{Grade} & نمره آموزشی \\ \addlinespace[2pt]
+
+\lr{Point} & امتیاز گیمیفیکیشن \\ \addlinespace[2pt]
+
+\lr{League} & سطح رقابتی براساس امتیاز \\ \addlinespace[2pt]
+
+\lr{Leaderboard} & جدول رتبه‌بندی لیگ \\ \addlinespace[2pt]
+
+\lr{Certificate} & گواهی تکمیل موفق دوره \\ \addlinespace[2pt]
+
+\lr{Badge} & نشان مهارت حاصل از کسب امتیاز کامل دوره \\ \addlinespace[2pt]
+
+\lr{Appeal} & درخواست بازبینی نمره \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsection{مراجع}
+\begin{enumerate}
+\item کتاب \lr{Kung}\faComma{} ترجمه فارسی ارسالی\faComma{} فصل چهارم\faComma{} بخش‌های ۴\faDecimalSeparator{}۵\faDecimalSeparator{}۱ تا ۴\faDecimalSeparator{}۵\faDecimalSeparator{}۶\faComma{} صفحات چاپی ۹۴ تا ۱۰۶؛ شکل \lr{4--5} در صفحه ۱۰۵.
+\item سند رسمی تعریف پروژه آموزش سواد دیجیتال با گیمیفیکیشن\faComma{} دانشگاه شهرکرد.\par \lr{Digital\_Literacy\_Project.docx}.
+\item دستور کار فاز اول\faComma{} \lr{Phase1\_Guide\_LLM\_Report.docx}\faComma{} صفحات ۱ و ۲ و دستور ثبت فعالیت مدل زبانی.
+\item گفت‌وگوهای واقعی ثبت‌شده با عضو تیم و تصمیم‌های تکمیلی پروژه.
+\item ساختار \lr{IEEE Std 830-1998} براساس شکل \lr{5--4} کتاب؛.
+\end{enumerate}
+\subsection{طرح کلی سند}
+بخش دوم چشم‌انداز\faComma{} کاربران و قیود را ارائه می‌دهد. بخش سوم نیازمندی‌های خاص را شرح می‌دهد. پیوست‌ها شامل قواعد کسب‌وکار\faComma{} نمونه مأموریت‌ها\faComma{} اطلاعات استخراج\faComma{} مدل کمکی\faComma{} امکان‌پذیری\faComma{} بازبینی و گزارش استفاده از مدل زبانی هستند.
+\section{شرح کلی (\lr{Overall Description})}
+\subsection{چشم‌انداز محصول}
+سامانه پیشنهادی ابزار یکپارچه آموزش و ارزیابی مرکز آموزش دانشگاه است. هیچ اتصال خارجی دانشگاهی یا سازوکار احراز هویت سازمانی تاکنون تعیین نشده است.
+\subsubsection{واسط‌های سیستم}
+ارتباط منطقی با دانشجو\faComma{} مدرس و مدیر و قابلیت پردازش هوش مصنوعی وجود دارد. از یک مدل فاین تیون شده استفاده خواهد شد.
+\subsubsection{واسط‌های کاربر}
+دانشجو به دوره\faComma{} فعالیت\faComma{} دستیار\faComma{} پیشرفت\faComma{} لیگ و اعتراض دسترسی دارد؛ مدرس به مدیریت دوره\faComma{} بانک سؤال\faComma{} ارزیابی و گزارش؛ مدیر به تأیید کاربران و محتوا\faComma{} اعتراض مجدد و آمار دسترسی دارد.
+\subsubsection{واسط‌های سخت‌افزاری}
+در این پروژه واسط سخت‌افزاری تخصصی تعیین نشده است.
+\subsubsection{واسط‌های نرم‌افزاری}
+مدل هوش مصنوعی\faComma{} پایگاه داده و نرم‌افزار پایه هنوز انتخاب نشده‌اند.
+\subsubsection{واسط‌های ارتباطی}
+انتقال محتوا و تبادل اطلاعات کاربران لازم است؛ پروتکل‌ها و شرایط دقیق تعیین نشده‌اند.
+\subsubsection{حافظه}
+نگهداری محتوای ویدئویی\faComma{} حساب‌ها\faComma{} سوابق آموزشی\faComma{} گفت‌وگوها\faComma{} نمرات\faComma{} امتیازات و نسخه‌ها لازم است. ظرفیت و سیاست نگهداری هنوز تعیین نشده است.
+\subsubsection{عملیات}
+عملیات آموزشی\faComma{} تولید و بررسی محتوا\faComma{} مدیریت کاربران\faComma{} پردازش عامل هوشمند و نگهداری سوابق در نظر گرفته می‌شود. زمان‌بندی پشتیبان‌گیری و بازیابی باز است.
+\subsubsection{نیازمندی‌های سازگارسازی محل استقرار}
+زیرساخت یا محل استقرار اجباری در تعریف فعلی وجود ندارد.
+\subsection{کارکردهای محصول}
+گروه‌های کارکردی محصول شامل مدیریت کاربران\faComma{} دوره‌ها\faComma{} مسیر یادگیری\faComma{} تمرین‌ها\faComma{} مأموریت‌ها\faComma{} امتحانات و عامل هوشمند هستند. تمرین جبرانی\faComma{} لیگ دانشجو و مدرس\faComma{} دستاوردها\faComma{} ارتباطات\faComma{} گزارش‌گیری\faComma{} نسخه‌بندی و اعتراض نیز در دامنه قرار دارند. این گروه‌بندی معماری نیست.
+\subsection{ویژگی‌های کاربران}
+دانشجو دارای توانایی پایه استفاده از محیط دیجیتال با سطح مهارت متفاوت؛ مدرس دارای دانش آموزشی و توانایی تعریف معیار؛ مدیر دارای اختیار و دانش مدیریت سامانه است. این ویژگی‌ها فرض اولیه‌اند و مطالعه میدانی نشده‌اند.
+\subsection{قیود}
+قواعد دامنه و کسب‌وکار: سه محور آموزشی\faComma{} محیط‌های فرضی\faComma{} دوره رایگان و تأیید نهایی نمرات تشریحی و مأموریت‌ها توسط مدرس. منع نقش هم‌زمان دانشجو و مدرس تصمیم تیم و اختلاف باز با سند استاد است. قیود فنی در بخش ۳\faDecimalSeparator{}۴ آمده‌اند.
+\subsection{مفروضات و وابستگی‌ها}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.15\linewidth} >{\raggedleft\arraybackslash}p{0.78\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{شرح} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{شرح} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{AS01} & توانایی مدرس در تهیه محتوای معتبر (فرض) \\ \addlinespace[2pt]
+
+\lr{AS02} & ظرفیت مدیر برای بررسی درخواست‌ها (فرض) \\ \addlinespace[2pt]
+
+\lr{AS03} & دسترسی به منابع پردازشی مناسب عامل هوشمند (فرض) \\ \addlinespace[2pt]
+
+\lr{AS04} & امکان دسترسی کاربران به محتوا و ویدئو (فرض) \\ \addlinespace[2pt]
+
+\lr{AS05} & تعریف معیارها توسط مدرس و تأیید مدیر در موارد مصوب (تصمیم تیم) \\ \addlinespace[2pt]
+
+\lr{AS06} & تعداد کاربران\faComma{} بودجه و زیرساخت تعیین نشده‌اند. \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\section{نیازمندی‌های خاص (\lr{Specific Requirements})}\subsection{نیازمندی‌های واسط خارجی}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.18\linewidth} >{\raggedleft\arraybackslash}p{0.32\linewidth} >{\raggedleft\arraybackslash}p{0.28\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{واسط} & \textbf{ورودی معتبر} & \textbf{خروجی} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{واسط} & \textbf{ورودی معتبر} & \textbf{خروجی} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{IF01} & ثبت‌نام & اطلاعات هویتی و نقش درخواستی & درخواست بررسی مدیر \\ \addlinespace[2pt]
+
+\lr{IF02} & ورود & اطلاعات معتبر حساب & دسترسی مجاز یا رد ورود \\ \addlinespace[2pt]
+
+\lr{IF03} & ایجاد دوره & عنوان\faComma{} محتوا\faComma{} هدف و قواعد & پیش‌نویس \\ \addlinespace[2pt]
+
+\lr{IF04} & انتشار & اطلاعات کامل و تصمیم مدیر & انتشار یا رد همراه دلیل \\ \addlinespace[2pt]
+
+\lr{IF05} & ارسال پاسخ & گزینه معتبر یا پاسخ تشریحی & ثبت تلاش و ارزیابی \\ \addlinespace[2pt]
+
+\lr{IF06} & مأموریت & دنباله اقدامات مجاز فرضی & ثبت عملکرد و ارزیابی \\ \addlinespace[2pt]
+
+\lr{IF07} & عامل هوشمند & درخواست آموزشی مجاز & پاسخ آموزشی \\ \addlinespace[2pt]
+
+\lr{IF08} & تأیید نمره & نمره معتبر و تصمیم مدرس & نتیجه نهایی \\ \addlinespace[2pt]
+
+\lr{IF09} & ارزیابی مدرس & امتیاز از منفی ۱۰ تا مثبت ۱۰ و نظر & ثبت ارزیابی معتبر \\ \addlinespace[2pt]
+
+\lr{IF10} & رتبه & لیگ و نوع کاربر & جدول رتبه‌بندی \\ \addlinespace[2pt]
+
+\lr{IF11} & اعتراض & نمره مورد اعتراض و توضیح & درخواست بررسی \\ \addlinespace[2pt]
+
+\lr{IF12} & گواهی & تکمیل موفق دوره & گواهی \\ \addlinespace[2pt]
+
+\end{longtable}
+
+قالب فنی فایل‌ها\faComma{} طول ورودی‌ها\faComma{} زمان مجاز امتحان و مشخصات واسط نرم‌افزاری هنوز تعیین نشده‌اند. محدودیت‌های زمانی پیشنهادی در بخش ۳\faDecimalSeparator{}۳ آمده است.
+\subsection{نیازمندی‌های کارکردی}
+مقیاس اولویت پیشنهادی تیم: \lr{P1} ضروری\faComma{} \lr{P2} مهم\faComma{} \lr{P3} تکمیلی. اولویت‌ها برآورد اولیه هستند و از نظرسنجی واقعی به دست نیامده‌اند. موارد استنباطی و پیشنهادی نیازمند بازبینی‌اند. شناسه‌ها برای ردیابی حفظ شده‌اند.
+
+\subsubsection*{\lr{R1} مدیریت حساب و نقش}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R1.1} & سامانه باید امکان درخواست ایجاد حساب دانشجویی را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R1.2} & سامانه باید امکان درخواست ایجاد حساب مدرس را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R1.3} & سامانه باید امکان تأیید ثبت‌نام دانشجو توسط مدیر را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R1.4} & سامانه باید امکان بررسی صلاحیت و تأیید مدرس توسط مدیر را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R1.5} & سامانه باید از تخصیص هم‌زمان نقش دانشجو و مدرس به یک فرد جلوگیری کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R1.6} & سامانه باید امکان ورود کاربران دارای حساب تأییدشده را فراهم کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R1.7} & سامانه باید دسترسی به اطلاعات و عملیات را مطابق نقش و مجوز محدود کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R1.8} & سامانه باید امکان مسدودکردن حساب دانشجو یا مدرس توسط مدیر را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R1.9} & سامانه باید دسترسی حساب مسدود به خدمات محافظت‌شده را رد کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R2} مدیریت دوره}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R2.1} & سامانه باید امکان ایجاد دوره توسط مدرس تأییدشده را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.2} & سامانه باید امکان تعیین عنوان\faComma{} موضوع و هدف یادگیری را فراهم کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R2.3} & سامانه باید امکان افزودن چند ویدئوی از پیش آماده را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.4} & سامانه باید امکان تعیین پیش‌نیاز آموزشی دوره را فراهم کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R2.5} & سامانه باید امکان تعیین لیگ موردنیاز دوره را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.6} & سامانه باید امکان تعیین حداکثر امتیاز دوره را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.7} & سامانه باید امکان تعیین حداقل نمره قبولی و وزن فعالیت‌ها را برای مدرس فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.8} & سامانه باید امکان ایجاد دوره در همه لیگ‌ها مستقل از لیگ مدرس را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.9} & سامانه باید امکان ذخیره پیش‌نویس دوره را فراهم کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R2.10} & سامانه باید کامل‌بودن اطلاعات ضروری پیش از انتشار را بررسی کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R2.11} & سامانه باید انتشار دوره را منوط به تأیید مدیر کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.12} & سامانه باید امکان رد انتشار همراه با دلیل را برای مدیر فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.13} & سامانه باید دلیل رد را به مدرس نمایش دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.14} & سامانه باید دوره‌ها را رایگان در اختیار دانشجوی واجد شرایط قرار دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R2.15} & سامانه باید مجموع وزن فعالیت‌ها را پیش از انتشار اعتبارسنجی کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R3} مسیر یادگیری و پیش‌نیازها}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R3.1} & سامانه باید دوره‌ها و مدرسان آن‌ها را نمایش دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R3.2} & سامانه باید پیش‌نیازهای آموزشی را پیش از ثبت‌نام بررسی کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R3.3} & سامانه باید شرط لیگ را پیش از ثبت‌نام بررسی کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R3.4} & سامانه باید ثبت‌نام فاقد شرایط دسترسی را رد کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R3.5} & سامانه باید امکان ثبت‌نام هم‌زمان در چند دوره مجاز را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R3.6} & سامانه باید وضعیت مشاهده ویدئوهای هر دانشجو را ثبت کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R3.7} & سامانه باید وضعیت موفقیت در تمرین و مأموریت را ثبت کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R3.8} & سامانه باید ورود به امتحان را منوط به مشاهده همه ویدئوها و موفقیت در همه تمرین‌ها و مأموریت‌ها کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R3.9} & سامانه باید پیشرفت آموزشی را مستقل از امتیاز بازی ثبت کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R3.10} & سامانه باید وضعیت تکمیل فعالیت‌ها و دوره‌ها را نمایش دهد. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R3.11} & سامانه باید از جایگزینی امتیاز به‌جای احراز پیش‌نیاز جلوگیری کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R4} تمرین‌های آموزشی}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R4.1} & سامانه باید امکان تعریف تمرین برای هر ویدئو را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R4.2} & سامانه باید از تمرین تستی و تشریحی پشتیبانی کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R4.3} & سامانه باید امکان تعریف پاسخ قابل قبول و معیار ارزیابی را فراهم کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R4.4} & سامانه باید امکان ثبت پاسخ تمرین را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R4.5} & سامانه باید پاسخ دارای معیار مشخص را براساس آن ارزیابی کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R4.6} & سامانه باید تصحیح پیشنهادی پاسخ تشریحی توسط عامل هوشمند را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R4.7} & سامانه باید نمره پیشنهادی را برای بررسی به مدرس ارائه کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R4.8} & سامانه باید امکان اصلاح نمره پیشنهادی را برای مدرس فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R4.9} & سامانه باید نهایی‌شدن نمره هر پاسخ تشریحی را منوط به تأیید مدرس کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R4.10} & سامانه باید نتیجه ارزیابی و وضعیت موفقیت را ثبت کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R4.11} & سامانه باید نتیجه ارزیابی را به دانشجو نمایش دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R4.12} & سامانه باید پس از قطعی‌شدن نتیجه ناموفق\faComma{} قاعده جریمه \lr{R9.5} را اعمال کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R5} مأموریت‌های تعاملی}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R5.1} & سامانه باید امکان تعریف مأموریت سواد دیجیتال را برای مدرس فراهم کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R5.2} & سامانه باید امکان تعیین تعداد مأموریت هر دوره را برای مدرس فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.3} & سامانه باید امکان تعیین سناریو\faComma{} هدف و معیار ارزیابی مأموریت را فراهم کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R5.4} & سامانه باید امکان تعریف اقدامات یا پاسخ‌های قابل قبول را فراهم کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R5.5} & سامانه باید امکان تولید محیط فرضی تعاملی توسط عامل هوشمند براساس سناریو را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.6} & سامانه باید ارائه محیط تولیدشده را منوط به تأیید مدرس کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.7} & سامانه باید امکان انجام دنباله تصمیم‌ها و اقدامات را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.8} & سامانه باید تصمیم‌ها و اقدامات دانشجو را ثبت کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R5.9} & سامانه باید امکان ثبت توضیح متنی دانشجو درباره تصمیم‌ها را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.10} & سامانه باید اقدامات دارای معیار مشخص را طبق قواعد مصوب ارزیابی کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R5.11} & سامانه باید امکان ارزیابی تکمیلی عملکرد توسط عامل هوشمند طبق معیار مدرس را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.12} & سامانه باید نهایی‌شدن نمره پیشنهادی عامل را منوط به تأیید مدرس کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.13} & سامانه باید نمره و بازخورد آموزشی را به دانشجو نمایش دهد. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R5.14} & سامانه باید پس از عدم موفقیت\faComma{} امکان تولید موقعیت فرضی جدید را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.15} & سامانه باید پس از قطعی‌شدن نتیجه ناموفق\faComma{} قاعده جریمه \lr{R9.5} را اعمال کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.16} & سامانه باید نمره مأموریت را در محاسبه امتیاز نهایی دوره لحاظ کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R5.17} & سامانه باید اجرای مأموریت را به محیط و اطلاعات فرضی محدود کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R5.18} & سامانه باید اطلاعات لازم برای بازبینی اقدامات را به مدرس ارائه کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R5.19} & سامانه باید امکان تعریف راهنمایی مجاز مأموریت را فراهم کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R5.20} & سامانه باید اثر راهنمایی و تلاش مجدد را طبق قواعد مصوب تعیین کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R6} امتحان و ارزیابی}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R6.1} & سامانه باید امکان ایجاد بانک سؤال امتحانی را برای مدرس فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.2} & سامانه باید از سؤال تستی و تشریحی پشتیبانی کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.3} & سامانه باید امکان تعیین معیار ارزیابی و حداقل نمره قبولی امتحان را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.4} & سامانه باید پس از احراز \lr{R3.8} امکان شرکت در امتحان را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.5} & سامانه باید پاسخ ثبت‌شده دانشجو را نگهداری کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R6.6} & سامانه باید سؤال دارای پاسخ مشخص را طبق پاسخ تعریف‌شده تصحیح کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R6.7} & سامانه باید تصحیح پیشنهادی تشریحی توسط عامل هوشمند را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.8} & سامانه باید نهایی‌شدن نمره هر پاسخ تشریحی را منوط به تأیید مدرس کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.9} & سامانه باید پس از قطعی‌شدن نمرات\faComma{} نتیجه قبولی یا مردودی را تعیین کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.10} & سامانه باید نتیجه امتحان را نمایش دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.11} & سامانه باید پس از قطعی‌شدن مردودی\faComma{} قاعده جریمه \lr{R9.5} را اعمال کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.12} & سامانه باید امتحان مجدد را منوط به مطالعه مجدد محتوا کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.13} & سامانه باید برای امتحان مجدد مجموعه سؤال جدیدی از بانک سؤال انتخاب کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.14} & سامانه باید تعداد دفعات مجاز امتحان مجدد را محدود نکند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R6.15} & سامانه باید سوابق تلاش\faComma{} پاسخ\faComma{} نمره و زمان امتحان را نگهداری کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R6.16} & سامانه باید تغییر نمره توسط مدرس را همراه با دلیل ثبت کند. & \lr{P1} &  پیشنهاد توسط مدل هوش مصنوعی برای کاهش ریسک \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R7} عامل هوشمند}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R7.1} & سامانه باید امکان طرح پرسش آموزشی از عامل را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R7.2} & سامانه باید امکان توضیح مفاهیم توسط عامل براساس محتوای دوره و دانش عمومی را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R7.3} & سامانه باید سابقه گفت‌وگوهای آموزشی هر دانشجو را نگهداری کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R7.4} & سامانه باید امکان شناسایی نقاط ضعف براساس سوابق آموزشی را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R7.5} & سامانه باید امکان ارائه توضیح متناسب با نقاط ضعف را فراهم کند. & \lr{P2} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R7.6} & سامانه باید قابلیت پاسخ‌گویی عامل به دانشجو را هنگام تمرین غیرفعال کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R7.7} & سامانه باید قابلیت پاسخ‌گویی عامل به دانشجو را هنگام امتحان غیرفعال کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R7.8} & سامانه باید نقش شبیه‌سازی و ارزیابی عامل را مطابق \lr{R5} فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R7.9} & سامانه باید کمک عامل به تصحیح تشریحی را مطابق \lr{R4} و \lr{R6} فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R7.10} & سامانه باید قواعد تأیید نمره \lr{R4.9}\faComma{} \lr{R5.12} و \lr{R6.8} را رعایت کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R8} تمرین جبرانی}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R8.1} & سامانه باید امکان تعریف قواعد پیشنهاد جبرانی را برای مدرس فراهم کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R8.2} & سامانه باید تمرین جبرانی را به مهارت یا نوع خطا مرتبط کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R8.3} & سامانه باید براساس سوابق و قواعد\faComma{} نیاز به پیشنهاد را بررسی کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R8.4} & سامانه باید امکان تولید تمرین جبرانی جدید متناسب با ضعف را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R8.5} & سامانه باید تولید و پیشنهاد عامل را تابع قواعد مدرس کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R8.6} & سامانه باید تمرین جبرانی مرتبط را پیشنهاد دهد. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R8.7} & سامانه باید امکان پذیرش یا رد پیشنهاد را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R8.8} & سامانه باید نتیجه تمرین جبرانی را در سوابق ثبت کند. & \lr{P1} & استاد و استنباط \\ \addlinespace[2pt]
+
+\lr{R8.9} & سامانه باید امکان تعریف معیار بررسی مجدد مهارت را فراهم کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R8.10} & سامانه باید بازگشت به مسیر اصلی را مطابق قواعد آموزشی تعیین کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R8.11} & سامانه باید برای تمرین جبرانی امتیاز یا جریمه بازی اعمال نکند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R9} گیمیفیکیشن دانشجویان}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R9.1} & سامانه باید مجموع امتیازات دانشجو را نگهداری کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.2} & سامانه باید نمره نهایی را از نمرات تمرین\faComma{} مأموریت و امتحان محاسبه کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.3} & سامانه باید از وزن‌های تعیین‌شده توسط مدرس و مصوب مدیر استفاده کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.4} & سامانه باید پس از تکمیل موفق دوره امتیاز متناسب با درصد نمره نهایی را محاسبه کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.5} & سامانه باید در صورت عدم موفقیت در تمرین\faComma{} مأموریت یا امتحان جریمه مصوب اعمال کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.6} & سامانه باید حداقل امتیاز دانشجو را صفر در نظر بگیرد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.7} & سامانه باید از دریافت مجدد امتیاز دوره تکمیل‌شده جلوگیری کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.8} & سامانه باید سابقه تخصیص پاداش را برای جلوگیری از پاداش چندباره ثبت کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R9.9} & سامانه باید از ۱۰ لیگ دانشجویی پشتیبانی کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.10} & سامانه باید ارتقا یا تنزل لیگ را براساس بازه‌های ۲۰۰ امتیازی تعیین کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.11} & سامانه باید کسب امتیاز پس از رسیدن به لیگ دهم را ممکن کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.12} & سامانه باید برای هر لیگ جدول رتبه‌بندی مستقل ارائه دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.13} & سامانه باید رتبه را براساس امتیاز تعیین کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.14} & سامانه باید پس از تنزل لیگ دسترسی به سایر دوره‌های لیگ بالاتر را محدود کند؛ وضعیت دوره‌های جاری باز است. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.15} & سامانه باید پس از تنزل ناشی از مردودی\faComma{} دسترسی به همان دوره را حفظ کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.16} & سامانه باید امتیاز\faComma{} لیگ و رتبه را نمایش دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.17} & سامانه باید امکان تعیین جریمه تمرین\faComma{} مأموریت و امتحان را برای مدرس فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.18} & سامانه باید اعمال قواعد جریمه را منوط به تأیید مدیر کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.19} & سامانه باید برای امتیازات مساوی در یک لیگ رتبه مشترک تخصیص دهد. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R9.20} & سامانه باید از جریمه چندباره برای یک تلاش واحد جلوگیری کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R9.21} & سامانه باید سابقه تغییر امتیاز و علت را ثبت کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R10} گیمیفیکیشن مدرسان}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R10.1} & سامانه باید مجموع امتیازات کسب‌شده از دوره‌های هر مدرس را ثبت کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.2} & سامانه باید امتیازات دوره‌های هر مدرس را در امتیاز لیگ همان مدرس لحاظ کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.3} & سامانه باید جریمه شکست دانشجو را مستقیماً از امتیاز مدرس کسر نکند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.4} & سامانه باید امکان ارزیابی مثبت و منفی مدرس توسط دانشجو را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.5} & سامانه باید امتیاز کیفیت تدریس را در امتیاز لیگ مدرس لحاظ کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.6} & سامانه باید از ۱۰ لیگ مستقل مدرسان پشتیبانی کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.7} & سامانه باید ارتقا و تنزل را براساس بازه‌های ۲۰۰ امتیازی تعیین کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.8} & سامانه باید برای هر لیگ مدرسان جدول مستقل ارائه دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.9} & سامانه باید رتبه مدرسان را براساس امتیاز تعیین کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.10} & سامانه باید لیگ و رتبه مدرس را برای دانشجو نمایش دهد. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.11} & سامانه باید امتیاز\faComma{} لیگ و رتبه مدرس را به خود او نمایش دهد. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.12} & سامانه باید از منفی‌شدن امتیاز مدرس جلوگیری کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.13} & سامانه باید برای مدرسان هم‌امتیاز در لیگ رتبه مشترک تخصیص دهد. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R10.14} & سامانه باید امکان بازبینی تغییرات مؤثر بر امتیاز مدرس را برای مدیر فراهم کند. & \lr{P1} & پیشنهاد کاهش ریسک \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R11} گواهی و نشان مهارت}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R11.1} & سامانه باید پس از تکمیل موفق دوره گواهی خودکار صادر کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R11.2} & سامانه باید نام دانشجو\faComma{} دوره و مدرس را در گواهی درج کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R11.3} & سامانه باید با کسب امتیاز کامل دوره نشان مهارت تخصیص دهد. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R11.4} & سامانه باید تلاش مجدد برای کسب نشان جدید دوره تکمیل‌شده را مجاز نداند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R11.5} & سامانه باید سوابق گواهی‌ها و نشان‌ها را نگهداری کند. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R11.6} & سامانه باید امکان مشاهده گواهی و نشان را فراهم کند. & \lr{P2} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R11.7} & سامانه باید اعتبار گواهی و نشان نسخه قبلی را پس از انتشار نسخه جدید حفظ کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R12} ارتباطات آموزشی و نظرها}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R12.1} & سامانه باید امکان ثبت پرسش در بخش پرسش‌وپاسخ دوره را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R12.2} & سامانه باید پرسش‌ها را به مدرس دوره نمایش دهد. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R12.3} & سامانه باید امکان پاسخ‌گویی مدرس را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R12.4} & سامانه باید پاسخ مدرس را به دانشجو نمایش دهد. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R12.5} & سامانه باید امکان ثبت نظر کیفیت تدریس را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R12.6} & سامانه باید امکان ثبت امتیاز مثبت و منفی مصوب را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R12.7} & سامانه باید اثر ارزیابی را مطابق \lr{R10.5} اعمال کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R12.8} & سامانه باید امتیاز ارزیابی مدرس را در بازه منفی ۱۰ تا مثبت ۱۰ بپذیرد. & \lr{P1} & انتخاب واگذارشده به مدل \\ \addlinespace[2pt]
+
+\lr{R12.9} & سامانه باید ارزیابی را فقط برای دانشجوی موفق در دوره مجاز کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R12.10} & سامانه باید از ثبت بیش از یک ارزیابی برای هر دانشجو در هر دوره جلوگیری کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R13} نظارت و گزارش‌گیری}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R13.1} & سامانه باید پیشرفت آموزشی را به خود دانشجو نمایش دهد. & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{R13.2} & سامانه باید نمرات دانشجویان را به مدرس همان دوره نمایش دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R13.3} & سامانه باید سوابق یادگیری را به مدرس مجاز نمایش دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R13.4} & سامانه باید نقاط ضعف دانشجویان دوره را به مدرس نمایش دهد. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R13.5} & سامانه باید اطلاعات لازم برای شناسایی مأموریت دشوار و خطاهای رایج را فراهم کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R13.6} & سامانه باید گزارش آماری کل را به مدیر نمایش دهد. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R13.7} & سامانه باید دسترسی گزارش را به کاربران مجاز محدود کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R13.8} & سامانه باید سوابق تلاش شامل پاسخ\faComma{} نتیجه\faComma{} زمان\faComma{} تعداد تلاش و راهنمایی را نگهداری کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R14} نسخه‌بندی و مدیریت محتوا}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R14.1} & سامانه باید از ویرایش مستقیم نسخه منتشرشده جلوگیری کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R14.2} & سامانه باید امکان ایجاد نسخه جدید را برای مدرس فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R14.3} & سامانه باید انتشار نسخه جدید را منوط به تأیید مجدد مدیر کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R14.4} & سامانه باید دانشجوی در حال گذراندن دوره را به نسخه جدید منتقل کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R14.5} & سامانه باید سوابق آموزشی نسخه قبلی را حفظ کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R14.6} & سامانه باید نسخه مربوط به هر تلاش آموزشی را مشخص کند. & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\lr{R14.7} & سامانه باید اعتبار دستاوردها را مطابق \lr{R11.7} حفظ کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R14.8} & سامانه باید امکان غیرفعال‌کردن دوره را برای مدیر فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R14.9} & سامانه باید از ادامه فعالیت آموزشی در دوره غیرفعال جلوگیری کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R14.10} & سامانه باید اعتبار فعالیت‌های تکمیل‌شده و تغییرنکرده را هنگام انتقال حفظ کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{\lr{R15} اعتراض به نمره}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.12\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{متن نیازمندی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{R15.1} & سامانه باید امکان اعتراض به نمره امتحان را فراهم کند. & \lr{P2} & تیم \\ \addlinespace[2pt]
+
+\lr{R15.2} & سامانه باید اعتراض را به نمره و تلاش مورد اعتراض مرتبط کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R15.3} & سامانه باید امکان بررسی توسط مسئول مجاز را فراهم کند. & \lr{P2} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R15.4} & سامانه باید نتیجه بررسی را به دانشجو نمایش دهد. & \lr{P2} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R15.5} & سامانه باید امکان بررسی اعتراض اولیه توسط مدرس را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R15.6} & سامانه باید امکان ارجاع اعتراض مجدد به مدیر را فراهم کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R15.7} & سامانه باید پس از پذیرش اعتراض نمره اصلاح‌شده را ثبت کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R15.8} & سامانه باید پس از اصلاح نمره\faComma{} امتیاز\faComma{} لیگ\faComma{} گواهی و نشان را مجدداً بررسی و به‌روز کند. & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{R15.9} & سامانه باید نمره اولیه\faComma{} اصلاح‌شده و نتیجه بررسی را نگهداری کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{R15.10} & سامانه باید اثر اصلاح نمره بر امتیاز مدرس را طبق قواعد مصوب اصلاح کند. & \lr{P1} & استنباط؛ پیشنهادی \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsection{نیازمندی‌های کارایی}
+همه اهداف عددی زیر پیشنهادی هستند؛ بار ترکیبی\faComma{} زیرساخت و شرایط شبکه آزمون هنوز مشخص نشده‌اند. این مقادیر نتیجه آزمایش نیستند.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.15\linewidth} >{\raggedleft\arraybackslash}p{0.54\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.13\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{نیازمندی / معیار پیشنهادی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{نیازمندی / معیار پیشنهادی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{NFR2.1} & ۹۵ درصد درخواست‌های معمول حداکثر ۲ ثانیه & \lr{P2} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\lr{NFR2.2} & آغاز ۹۵ درصد پاسخ‌های آموزشی عامل حداکثر ۵ ثانیه & \lr{P2} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\lr{NFR2.3} & به‌روزرسانی رتبه حداکثر ۵ ثانیه پس از ثبت قطعی امتیاز & \lr{P2} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\lr{NFR2.4} & ۵۰۰ کاربر فعال هم‌زمان در آزمون بار تعریف‌شده & \lr{P2} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\lr{NFR2.5} & آغاز پخش ویدئو حداکثر ۳ ثانیه در شرایط شبکه آزمون & \lr{P2} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsection{قیود طراحی}
+محیط‌های شبیه‌سازی نباید به حساب‌ها یا تنظیمات واقعی دسترسی عملیاتی داشته باشند (\lr{C2}). فناوری\faComma{} سخت‌افزار تخصصی\faComma{} زبان برنامه‌نویسی و مدل هوش مصنوعی تحمیل نشده‌اند. استاندارد سند\faComma{} قید مستندسازی درس است نه قید پیاده‌سازی.
+\subsection{صفات سیستم نرم‌افزاری}
+
+\subsubsection*{امنیت و حریم خصوصی}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.23\linewidth} >{\raggedleft\arraybackslash}p{0.34\linewidth} >{\raggedleft\arraybackslash}p{0.075\linewidth} >{\raggedleft\arraybackslash}p{0.12\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{NFR1.1} & کنترل دسترسی & رد تمام درخواست‌های غیرمجاز در مجموعه آزمون & \lr{P1} & استاد و استنباط \\ \addlinespace[2pt]
+
+\lr{NFR1.2} & حفاظت احراز هویت & گذرواژه به‌صورت متن ساده ذخیره نشود & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR1.3} & حفاظت نمره و امتیاز & دانشجو نتواند نمره یا امتیاز را مستقیم تغییر دهد & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR1.4} & حفاظت ارتباط & داده حساس در انتقال برای فرد غیرمجاز خوانا نباشد & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR1.5} & جداسازی محیط فرضی & مأموریت نتواند حساب واقعی\faComma{} نمره یا اطلاعات را مستقیم تغییر دهد & \lr{P1} & استاد و استنباط \\ \addlinespace[2pt]
+
+\lr{NFR1.6} & ردیابی عملیات حساس & تغییر نمره\faComma{} تأیید دوره و مسدودسازی با زمان و هویت ثبت شود & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{قابلیت اطمینان}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.23\linewidth} >{\raggedleft\arraybackslash}p{0.34\linewidth} >{\raggedleft\arraybackslash}p{0.075\linewidth} >{\raggedleft\arraybackslash}p{0.12\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{NFR3.1} & عدم تکرار پاداش و جریمه & ارسال مجدد رویداد تغییر چندباره ایجاد نکند & \lr{P1} & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{NFR3.2} & سازگاری لیگ و امتیاز & پس از عملیات نهایی\faComma{} لیگ مطابق مجموع امتیاز باشد & \lr{P1} & استنباط \\ \addlinespace[2pt]
+
+\lr{NFR3.3} & حفظ داده ثبت‌شده & پاسخ تأییدشده در آزمون خطا از بین نرود & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR3.4} & بازیابی اطلاعات & آزمون بازیابی انجام شود؛ هدف نقطه بازیابی باز است & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR3.5} & سازگاری نسخه‌ها & هر تلاش به نسخه مربوط قابل انتساب باشد & \lr{P1} & استاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{کاربردپذیری}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.23\linewidth} >{\raggedleft\arraybackslash}p{0.34\linewidth} >{\raggedleft\arraybackslash}p{0.075\linewidth} >{\raggedleft\arraybackslash}p{0.12\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{NFR4.1} & سهولت آغاز دوره & ۹۰ درصد کاربران نمونه بدون کمک یک دوره مجاز را آغاز کنند & \lr{P1} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\lr{NFR4.2} & وضوح پیشرفت & فعالیت‌های تکمیل‌شده و باقی‌مانده قابل تشخیص باشند & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR4.3} & وضوح خطا & علت و اقدام اصلاحی ممکن بیان شود & \lr{P2} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR4.4} & شفافیت گیمیفیکیشن & کاربر علت تغییر امتیاز و لیگ را تشخیص دهد & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR4.5} & سهولت ارزیابی مدرس & پاسخ\faComma{} معیار و نمره پیشنهادی هنگام بررسی قابل مشاهده باشد & \lr{P2} & پیشنهاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{دسترس‌پذیری خدمات}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.23\linewidth} >{\raggedleft\arraybackslash}p{0.34\linewidth} >{\raggedleft\arraybackslash}p{0.075\linewidth} >{\raggedleft\arraybackslash}p{0.12\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{NFR5.1} & دسترس‌پذیری ماهانه & حداقل ۹۹\faDecimalSeparator{}۵ درصد (روش سنجش باز) & \lr{P2} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\lr{NFR5.2} & تحمل اختلال عامل & محتوای موجود و سوابق هنگام اختلال عامل قابل مشاهده بمانند & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR5.3} & بازیابی خدمات & خدمات اصلی حداکثر ۴ ساعت پس از خرابی بازیابی شوند & \lr{P2} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{نگهداری‌پذیری}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.23\linewidth} >{\raggedleft\arraybackslash}p{0.34\linewidth} >{\raggedleft\arraybackslash}p{0.075\linewidth} >{\raggedleft\arraybackslash}p{0.12\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{NFR6.1} & تغییر قواعد امتیاز & تغییر قواعد بدون تغییر منطق پخش ویدئو & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR6.2} & افزودن محتوا & افزودن دوره بدون تغییر کد سامانه & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR6.3} & تغییر مدل AI & جایگزینی مدل بدون تغییر قواعد آموزش و لیگ & \lr{P2} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR6.4} & ردیابی تغییرات & تغییر مهم به نسخه و مسئول قابل انتساب باشد & \lr{P2} & پیشنهاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsubsection*{کیفیت عامل هوشمند}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.23\linewidth} >{\raggedleft\arraybackslash}p{0.34\linewidth} >{\raggedleft\arraybackslash}p{0.075\linewidth} >{\raggedleft\arraybackslash}p{0.12\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{صفت و نیازمندی} & \textbf{معیار بررسی} & \textbf{اولویت} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{NFR7.1} & صحت آموزشی & ۹۵ درصد پاسخ‌های مجموعه آزمون متخصص صحیح باشند & \lr{P1} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\lr{NFR7.2} & سازگاری نمره & ۹۰ درصد نمرات پیشنهادی حداکثر ۵ واحد درصد اختلاف با مرجع داشته باشند & \lr{P1} & فرض پیشنهادی \\ \addlinespace[2pt]
+
+\lr{NFR7.3} & توضیح‌پذیری & هر نمره پیشنهادی توضیح مرتبط با معیار داشته باشد & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR7.4} & اختیار مدرس & هیچ نمره تشریحی یا مأموریتی پیش از تأیید قطعی نشود & \lr{P1} & تیم \\ \addlinespace[2pt]
+
+\lr{NFR7.5} & حریم خصوصی عامل & در آزمون\faComma{} اطلاعات خصوصی دانشجو به فرد دیگر افشا نشود & \lr{P1} & پیشنهاد \\ \addlinespace[2pt]
+
+\lr{NFR7.6} & اعتبار محیط & محیط از نظر سناریو\faComma{} معیار و ایمنی قبل از ارائه بررسی شود & \lr{P1} & تیم و پیشنهاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\subsection{سایر نیازمندی‌ها}
+در حال حاضر نیازمندی مستقل دیگری خارج از دسته‌های بالا شناسایی نشده است.
+\clearpage
+\appendix
+\section{قواعد کسب‌وکار و قیود}
+نمره نهایی دوره از نمرات سه گروه فعالیت با وزن‌های مصوب حاصل می‌شود. روش تجمیع تلاش‌های متعدد و گردکردن امتیاز باز است. با فرض نمرات گروهی در مقیاس صفر تا صد\faComma{} فرمول پیشنهادی نمره نهایی و امتیاز دوره در صورت قبولی چنین است:
+\[G_c=\frac{w_e g_e+w_m g_m+w_x g_x}{100},\qquad w_e+w_m+w_x=100\]
+\[P_c=M_c\frac{G_c}{100}\]
+در این روابط\faComma{} $M_c$ حداکثر امتیاز دوره و $G_c$ نمره نهایی است. وزن‌ها توسط مدرس تعیین و مدیر تأیید می‌شوند. جریمه شکست تمرین\faComma{} مأموریت و امتحان به همین شیوه مصوب می‌شود؛ حداقل امتیاز صفر است. پاداش تکراری مجاز نیست. گواهی برای تکمیل موفق و نشان برای امتیاز کامل صادر می‌شود؛ تلاش مجدد برای نشان پس از تکمیل مجاز نیست. مرور صرفاً آموزشی هنوز باز است.
+فرمول پیشنهادی ترکیب امتیاز مدرس (نیازمند تأیید شیوه دقیق محاسبه):
+\[T=\max\left(0,\sum_i P_i+\sum_j V_j\right),\qquad -10\le V_j\le10\]
+ارزیابی فقط یک بار در هر دوره و توسط دانشجوی موفق مجاز است. جریمه دانشجو مستقیماً از امتیاز مدرس کم نمی‌شود. فرمول لیگ با فرض شروع از صفر:
+\[L(S)=\min\left(10,1+\left\lfloor\frac{S}{200}\right\rfloor\right),\qquad S\ge0\]
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.2\linewidth} >{\raggedleft\arraybackslash}p{0.7\linewidth}}
+
+\toprule \textbf{لیگ} & \textbf{بازه امتیاز} \\ \midrule \endfirsthead \toprule \textbf{لیگ} & \textbf{بازه امتیاز} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{1} & 0 تا کمتر از 200 \\ \addlinespace[2pt]
+
+\lr{2} & 200 تا کمتر از 400 \\ \addlinespace[2pt]
+
+\lr{3} & 400 تا کمتر از 600 \\ \addlinespace[2pt]
+
+\lr{4} & 600 تا کمتر از 800 \\ \addlinespace[2pt]
+
+\lr{5} & 800 تا کمتر از 1000 \\ \addlinespace[2pt]
+
+\lr{6} & 1000 تا کمتر از 1200 \\ \addlinespace[2pt]
+
+\lr{7} & 1200 تا کمتر از 1400 \\ \addlinespace[2pt]
+
+\lr{8} & 1400 تا کمتر از 1600 \\ \addlinespace[2pt]
+
+\lr{9} & 1600 تا کمتر از 1800 \\ \addlinespace[2pt]
+
+\lr{10} & ۱۸۰۰ و بیشتر \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.61\linewidth} >{\raggedleft\arraybackslash}p{0.17\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{قید} & \textbf{منبع} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{قید} & \textbf{منبع} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{C1} & سه محور آموزشی & استاد و تیم \\ \addlinespace[2pt]
+
+\lr{C2} & مأموریت‌ها و حساب‌ها صرفاً فرضی & استاد \\ \addlinespace[2pt]
+
+\lr{C3} & رایگان بودن دوره‌ها & تیم \\ \addlinespace[2pt]
+
+\lr{C4} & عدم الزام پیاده‌سازی (قید پروژه) & استاد \\ \addlinespace[2pt]
+
+\lr{C5} & تیم دونفره (قید پروژه) & استاد \\ \addlinespace[2pt]
+
+\lr{C6} & قالب \lr{IEEE 830-1998} (قید مستندسازی) & استاد \\ \addlinespace[2pt]
+
+\lr{C7} & تأیید نهایی نمره تشریحی و مأموریت توسط مدرس & تیم \\ \addlinespace[2pt]
+
+\lr{C8} & عدم تخصیص هم‌زمان نقش دانشجو و مدرس؛ اختلاف باز & تیم \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\section{سه مأموریت نمونه}
+نمونه‌ها پیشنهادی هستند و معیارهای عددی آن‌ها هنوز تأیید نشده‌اند. عامل هوشمند محیط و نمره پیشنهادی را فراهم می‌کند\faComma{} مدرس محیط و نمره را تأیید می‌کند\faComma{} اقدامات قطعی می‌توانند با قواعد مشخص بررسی شوند. همه محیط‌ها غیرواقعی‌اند.
+\subsection{مأموریت \lr{M01}: حفاظت از حساب}
+هدف: تشخیص و اصلاح وضعیت امنیتی حساب دانشگاهی فرضی. سناریو: گذرواژه ضعیف\faComma{} احراز هویت چندمرحله‌ای غیرفعال و نشست ناشناس در محیط فرضی دیده می‌شوند.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.66\linewidth} >{\raggedleft\arraybackslash}p{0.25\linewidth}}
+
+\toprule \textbf{اقدام قابل قبول} & \textbf{امتیاز نمونه} \\ \midrule \endfirsthead \toprule \textbf{اقدام قابل قبول} & \textbf{امتیاز نمونه} \\ \midrule \endhead \bottomrule \endfoot
+
+انتخاب گذرواژه قوی و منحصربه‌فرد از گزینه‌های فرضی & ۳۰ \\ \addlinespace[2pt]
+
+فعال‌کردن احراز هویت چندمرحله‌ای & ۳۰ \\ \addlinespace[2pt]
+
+بررسی و پایان نشست غیرمجاز فرضی & ۳۰ \\ \addlinespace[2pt]
+
+توضیح دلیل تصمیم‌ها & ۱۰ \\ \addlinespace[2pt]
+
+\end{longtable}
+
+معیار پیشنهادی: حداقل ۸۰ از ۱۰۰ و انجام هر سه اقدام اصلی. بازخورد\faComma{} بخش ناقص حفاظت را مشخص می‌کند. در صورت شکست\faComma{} موقعیت جدید با هدف یکسان تولید و تأیید می‌شود.
+\subsection{مأموریت \lr{M02}: حریم خصوصی}
+هدف: تصاویر برای دوستان\faComma{} مکان پنهان و دسترسی غیرضروری به مخاطبان غیرفعال باشد. وضعیت آغازین فرضی: مخاطب همه\faComma{} نمایش مکان روشن\faComma{} دسترسی مخاطبان مجاز. دانشجو وضعیت‌های زیر را انتخاب و ثبت می‌کند.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.25\linewidth} >{\raggedleft\arraybackslash}p{0.25\linewidth} >{\raggedleft\arraybackslash}p{0.23\linewidth} >{\raggedleft\arraybackslash}p{0.15\linewidth}}
+
+\toprule \textbf{تنظیم فرضی (طرح رابط)} & \textbf{گزینه‌ها} & \textbf{حالت قابل قبول} & \textbf{امتیاز} \\ \midrule \endfirsthead \toprule \textbf{تنظیم فرضی (طرح رابط)} & \textbf{گزینه‌ها} & \textbf{حالت قابل قبول} & \textbf{امتیاز} \\ \midrule \endhead \bottomrule \endfoot
+
+مخاطبان تصاویر & همه / دوستان / فقط خودم & فقط دوستان & ۴۰ \\ \addlinespace[2pt]
+
+نمایش موقعیت & روشن / خاموش & خاموش & ۳۰ \\ \addlinespace[2pt]
+
+دسترسی مخاطبان & مجاز / غیرمجاز & غیرمجاز & ۳۰ \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\begin{center}
+\fbox{\begin{minipage}{0.82\linewidth}
+\textbf{نمونه رابط غیرعملیاتی: تنظیمات حریم خصوصی}\par
+مخاطبان تصاویر: $\square$ همه \quad $\square$ دوستان \quad $\square$ فقط خودم\par
+نمایش موقعیت: $\square$ روشن \quad $\square$ خاموش\par
+دسترسی مخاطبان: $\square$ مجاز \quad $\square$ غیرمجاز\par
+\centering\fbox{ثبت تصمیم‌ها}\par
+\end{minipage}}
+\end{center}
+موفقیت نمونه با تطبیق دقیق وضعیت نهایی بررسی می‌شود؛ بازخورد برای هر گزینه نادرست ارائه می‌شود. هیچ حساب واقعی تغییر نمی‌کند.
+\subsection{مأموریت \lr{M03}: اطلاعات مشکوک}
+هدف: تشخیص اعتبار پیام و تصمیم ایمن. سناریو: اطلاعیه فرضی و غیرمنتظره‌ای از فرستنده تأییدنشده درخواست تأیید حساب دارد. پیوند غیرفعال و آموزشی است.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.66\linewidth} >{\raggedleft\arraybackslash}p{0.25\linewidth}}
+
+\toprule \textbf{اقدام قابل قبول} & \textbf{امتیاز نمونه} \\ \midrule \endfirsthead \toprule \textbf{اقدام قابل قبول} & \textbf{امتیاز نمونه} \\ \midrule \endhead \bottomrule \endfoot
+
+بررسی هویت فرستنده & ۲۵ \\ \addlinespace[2pt]
+
+بررسی اعتبار منبع بدون ورود به پیوند مشکوک & ۲۵ \\ \addlinespace[2pt]
+
+مراجعه مستقل به مسیر رسمی دانشگاه & ۳۰ \\ \addlinespace[2pt]
+
+گزارش پیام و توضیح دلیل تصمیم & ۲۰ \\ \addlinespace[2pt]
+
+\end{longtable}
+
+معیار دقیق موفقیت این مأموریت هنوز باز است. بازخورد معیار نادیده‌گرفته‌شده را توضیح می‌دهد. موقعیت جدید پس از شکست\faComma{} فرضی و متفاوت است. برای هر سه مأموریت\faComma{} آستانه تکرار خطا\faComma{} اثر راهنمایی و تلاش مجدد و معیار بازسنجی باید تعیین شوند.
+\subsection{قاعده پیشنهادی جبران}
+خطا ثبت و بازخورد ارائه می‌شود. با تحقق آستانه تکرار خطای تعریف‌شده توسط مدرس\faComma{} تمرین مرتبط پیشنهاد می‌شود. پذیرش اختیاری و بدون امتیاز یا جریمه است؛ نتیجه ثبت و مهارت در موقعیت مشابه جدید بررسی می‌شود. آستانه و معیار هنوز مشخص نشده‌اند.
+\section{روش استخراج و داستان‌های کاربر}
+مطابق بخش ۴\faDecimalSeparator{}۵\faDecimalSeparator{}۱ کتاب\faComma{} تعریف رسمی استاد و دستور فاز اول مطالعه شد؛ پرسش‌های روشن‌کننده با عضو تیم مطرح شدند. مطالعه میدانی\faComma{} پرسشنامه یا مصاحبه واقعی با مشتری و کاربران انجام نشده است. وضعیت فعلی فرضی شامل پراکندگی آموزش\faComma{} نبود مسیر منظم\faComma{} نبود تمرین تصمیم‌گیری و نبود پیگیری منظم پیشرفت است. جزئیات فرایندهای فعلی دانشگاه معلوم نیست.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.15\linewidth} >{\raggedleft\arraybackslash}p{0.49\linewidth} >{\raggedleft\arraybackslash}p{0.25\linewidth}}
+
+\toprule \textbf{اولویت} & \textbf{هدف کسب‌وکار} & \textbf{شناسه مرتبط} \\ \midrule \endfirsthead \toprule \textbf{اولویت} & \textbf{هدف کسب‌وکار} & \textbf{شناسه مرتبط} \\ \midrule \endhead \bottomrule \endfoot
+
+۱ & کیفیت یادگیری و احراز مهارت & \lr{BG01–BG03} \\ \addlinespace[2pt]
+
+۲ & انگیزه با گیمیفیکیشن و رقابت & \lr{BG04, BG08} \\ \addlinespace[2pt]
+
+۳ & آموزش شخصی‌سازی‌شده & \lr{BG06} \\ \addlinespace[2pt]
+
+۴ & کاهش بار کاری مدرس & \lr{BG07} \\ \addlinespace[2pt]
+
+۵ & کنترل کیفیت و مدیریت آموزشی & \lr{BG05, BG09} \\ \addlinespace[2pt]
+
+مرتبط با ۱ و ۲ & گواهی و نشان مهارت & \lr{BG10} \\ \addlinespace[2pt]
+
+\end{longtable}
+
+مشکلات \lr{BP01} تا \lr{BP04} از تعریف استاد آمده‌اند؛ کاهش انگیزه\faComma{} نیاز به راهنمایی شخصی و بار تصحیح (\lr{BP05} تا \lr{BP07}) استنباط پیشنهادی‌اند. ذی‌نفعان شامل دانشجو\faComma{} مدرس\faComma{} مدیر\faComma{} مرکز آموزش\faComma{} تیم طراحی و استاد درس هستند؛ عامل هوشمند ذی‌نفع انسانی نیست. داستان‌ها پیش‌نویس مبتنی بر توضیحات تیم هستند\faComma{} نه مصاحبه واقعی.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.14\linewidth} >{\raggedleft\arraybackslash}p{0.16\linewidth} >{\raggedleft\arraybackslash}p{0.6\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{نقش} & \textbf{انتظار کاربر} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{نقش} & \textbf{انتظار کاربر} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{US01} & دانشجو & می‌خواهم امکان انتخاب دوره برای یادگیری سواد دیجیتال را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US02} & دانشجو & می‌خواهم امکان پرسش مفاهیم از عامل هوشمند را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US03} & دانشجو & می‌خواهم امکان انجام تمرین هر ویدئو را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US04} & دانشجو & می‌خواهم امکان کاربرد مهارت در محیط فرضی را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US05} & دانشجو & می‌خواهم امکان شرکت در امتحان برای ارزیابی یادگیری را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US06} & دانشجو & می‌خواهم امکان دریافت بازخورد و تمرین جبرانی را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US07} & دانشجو & می‌خواهم امکان کسب امتیاز و ارتقای لیگ را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US08} & دانشجو & می‌خواهم امکان مشاهده رتبه را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US09} & دانشجو & می‌خواهم امکان دریافت گواهی و نشان را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US10} & دانشجو & می‌خواهم امکان مشاهده نتیجه و اعتراض را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US11} & دانشجو & می‌خواهم امکان پرسش از مدرس را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US12} & دانشجو & می‌خواهم امکان ارزیابی تدریس را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US13} & دانشجو & می‌خواهم امکان مشاهده سوابق و پیشرفت را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US14} & مدرس & می‌خواهم امکان ایجاد دوره و ارسال برای انتشار را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US15} & مدرس & می‌خواهم امکان مدیریت تمرین\faComma{} امتحان و بانک سؤال را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US16} & مدرس & می‌خواهم امکان تعیین سناریو و معیار موفقیت را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US17} & مدرس & می‌خواهم امکان تولید و بررسی محیط با عامل را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US18} & مدرس & می‌خواهم امکان دریافت کمک در تصحیح و ارزیابی را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US19} & مدرس & می‌خواهم امکان بررسی\faComma{} اصلاح و تأیید نمره را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US20} & مدرس & می‌خواهم امکان مشاهده پیشرفت و ضعف دانشجویان را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US21} & مدرس & می‌خواهم امکان کسب امتیاز از عملکرد دانشجو را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US22} & مدرس & می‌خواهم امکان مشاهده لیگ و رتبه را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US23} & مدرس & می‌خواهم امکان پاسخ به پرسش دانشجویان را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US24} & مدرس & می‌خواهم امکان انتشار نسخه جدید را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US25} & مدیر & می‌خواهم امکان بررسی صلاحیت و تأیید مدرس را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US26} & مدیر & می‌خواهم امکان بررسی ثبت‌نام دانشجو را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US27} & مدیر & می‌خواهم امکان بررسی دوره و نسخه قبل از انتشار را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US28} & مدیر & می‌خواهم امکان تأیید معیار و قواعد امتیازدهی را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US29} & مدیر & می‌خواهم امکان مسدودکردن حساب را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US30} & مدیر & می‌خواهم امکان غیرفعال‌کردن دوره را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US31} & مدیر & می‌خواهم امکان مشاهده آمار سامانه را داشته باشم. \\ \addlinespace[2pt]
+
+\lr{US32} & مدیر & می‌خواهم امکان اعلام دلیل رد انتشار را داشته باشم. \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\section{مدل تحلیلی کمکی \lr{AM01}}
+مطابق بخش ۴\faDecimalSeparator{}۵\faDecimalSeparator{}۲ کتاب\faComma{} مدل فقط برای درک جریان پیچیده مأموریت تهیه شد. این مدل وضعیت پیشنهادی آینده را نشان می‌دهد\faComma{} نه فرایند واقعی موجود یا معماری. بازتولید محیط ردشده یک رفتار پیشنهادی است.
+\begin{center}
+\begin{tikzpicture}[node distance=4mm, every node/.style={font=\small}, missionstep/.style={draw,rounded corners,align=center,text width=6.2cm,minimum height=7mm}, missiondecision/.style={diamond,draw,aspect=3,align=center,inner sep=1pt}, missionarrow/.style={-{Stealth}}]
+\node[missionstep] (a) {تعریف سناریو و معیار (مدرس)};
+\node[missionstep,below=of a] (b) {تولید محیط فرضی (عامل)};
+\node[missiondecision,below=of b] (c) {تأیید مدرس؟};
+\node[missionstep,below=of c] (d) {ارائه مأموریت و ثبت تصمیم‌ها (دانشجو)};
+\node[missionstep,below=of d] (e) {ارزیابی و نمره پیشنهادی (عامل)};
+\node[missionstep,below=of e] (f) {تأیید نمره (مدرس)};
+\node[missionstep,below=of f] (g) {ثبت نتیجه و بازخورد};
+\node[missiondecision,below=of g] (h) {موفقیت؟};
+\node[missionstep,text width=4cm,below left=5mm and 3mm of h] (i) {ثبت پیشرفت و بررسی مرحله بعد};
+\node[missionstep,text width=4cm,below right=5mm and 3mm of h] (j) {جریمه مصوب و موقعیت جدید};
+\draw[missionarrow] (a)--(b);\draw[missionarrow](b)--(c);\draw[missionarrow](c)--node[right]{بله}(d);\draw[missionarrow](d)--(e);\draw[missionarrow](e)--(f);\draw[missionarrow](f)--(g);\draw[missionarrow](g)--(h);
+\draw[missionarrow](c.east)--++(1.7,0) node[above]{خیر}|-(b.east);
+\draw[missionarrow](h)--node[left]{بله}(i);\draw[missionarrow](h)--node[right]{خیر}(j);
+\draw[missionarrow](j.east)--++(.6,0)|-(b.east);
+\end{tikzpicture}
+\end{center}
+ردیابی مدل: تعریف سناریو \lr{R5.3}\faComma{} تولید \lr{R5.5}\faComma{} تأیید \lr{R5.6}\faComma{} اقدامات \lr{R5.7} و \lr{R5.8}\faComma{} ارزیابی \lr{R5.10} و \lr{R5.11}\faComma{} نهایی‌سازی \lr{R5.12}\faComma{} بازخورد \lr{R5.13}\faComma{} پیشرفت \lr{R3.7}\faComma{} تلاش جدید \lr{R5.14} و جریمه \lr{R9.5}.
+\section{مطالعه امکان‌پذیری و ریسک‌ها}
+براساس بخش ۴\faDecimalSeparator{}۵\faDecimalSeparator{}۵ کتاب\faComma{} ارزیابی زیر تحلیلی است؛ هیچ نمونه عملی\faComma{} آزمون بار\faComma{} آزمون مدل یا برآورد بودجه واقعی انجام نشده است. تحلیل و طراحی دانشگاهی برای تیم دونفره امکان‌پذیر به نظر می‌رسد\faComma{} اما امکان‌پذیری پیاده‌سازی کامل اثبات نشده است.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.39\linewidth} >{\raggedleft\arraybackslash}p{0.33\linewidth} >{\raggedleft\arraybackslash}p{0.18\linewidth}}
+
+\toprule \textbf{قابلیت} & \textbf{ارزیابی اولیه} & \textbf{پیچیدگی} \\ \midrule \endfirsthead \toprule \textbf{قابلیت} & \textbf{ارزیابی اولیه} & \textbf{پیچیدگی} \\ \midrule \endhead \bottomrule \endfoot
+
+حساب و نقش & قابل تحقق & کم \\ \addlinespace[2pt]
+
+دوره ویدئویی و تمرین و امتحان & قابل تحقق & متوسط \\ \addlinespace[2pt]
+
+پیش‌نیاز\faComma{} امتیاز\faComma{} لیگ و رتبه & قابل تحقق & متوسط \\ \addlinespace[2pt]
+
+گواهی و نشان & قابل تحقق & کم \\ \addlinespace[2pt]
+
+نسخه‌بندی و اصلاح امتیاز & مشروط به قواعد دقیق & زیاد \\ \addlinespace[2pt]
+
+دستیار آموزشی & مشروط به ارزیابی مدل & زیاد \\ \addlinespace[2pt]
+
+تصحیح تشریحی و جبران شخصی & مشروط به اعتبارسنجی & زیاد \\ \addlinespace[2pt]
+
+تولید محیط تعاملی & مشروط به آزمون و کنترل ایمنی & بسیار زیاد \\ \addlinespace[2pt]
+
+\end{longtable}
+
+از دید اقتصادی\faComma{} هزینه پردازش هوش مصنوعی\faComma{} ذخیره ویدئو و سوابق\faComma{} زیرساخت\faComma{} نیروی انسانی و نگهداری باید برآورد شود؛ رایگان بودن دوره به معنای صفر بودن هزینه نیست. از دید عملیاتی\faComma{} بار تأیید مدرس و مدیر و اثر جریمه بر انگیزه اهمیت دارد. برای مثال فرضی ۱۰۰ دانشجو\faComma{} ۱۲ پاسخ نیازمند تأیید و ۳۰ ثانیه بررسی هر پاسخ\faComma{} زمان کل ۱۰ ساعت است (بدون تکرار و اعتراض). از نظر زمان و منابع\faComma{} تحویل مدل‌ها و مستندات هدف درس است؛ پیاده‌سازی کامل و اعتبارسنجی عامل به برآورد مستقل نیاز دارد.
+مقیاس پیشنهادی احتمال و شدت از ۱ تا ۵ و امتیاز حاصل‌ضرب آن‌هاست؛ برآوردها تجربی نیستند.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.1\linewidth} >{\raggedleft\arraybackslash}p{0.28\linewidth} >{\raggedleft\arraybackslash}p{0.1\linewidth} >{\raggedleft\arraybackslash}p{0.08\linewidth} >{\raggedleft\arraybackslash}p{0.32\linewidth}}
+
+\toprule \textbf{ریسک} & \textbf{شرح} & \textbf{احتمال} & \textbf{شدت} & \textbf{اقدام پیشنهادی} \\ \midrule \endfirsthead \toprule \textbf{ریسک} & \textbf{شرح} & \textbf{احتمال} & \textbf{شدت} & \textbf{اقدام پیشنهادی} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{K1} & ارزیابی نادرست عامل & ۴ & ۵ & معیار و تأیید مدرس \\ \addlinespace[2pt]
+
+\lr{K2} & محیط نامعتبر & ۴ & ۵ & بررسی پیش از ارائه \\ \addlinespace[2pt]
+
+\lr{K3} & افزایش بار مدرس & ۴ & ۴ & سنجش زمان و کیفیت \\ \addlinespace[2pt]
+
+\lr{K4} & جانبداری نمره برای امتیاز مدرس & ۴ & ۴ & نظارت و اعتراض \\ \addlinespace[2pt]
+
+\lr{K5} & افشای اطلاعات & ۳ & ۵ & کنترل دسترسی \\ \addlinespace[2pt]
+
+\lr{K6} & تغییر غیرمجاز نمره & ۳ & ۵ & مجوز و ثبت عملیات \\ \addlinespace[2pt]
+
+\lr{K7} & اختلال عامل & ۳ & ۴ & حفظ محتوای موجود و سوابق \\ \addlinespace[2pt]
+
+\lr{K8} & ناسازگاری نسخه & ۳ & ۴ & ثبت نسخه هر تلاش \\ \addlinespace[2pt]
+
+\lr{K9} & سوءاستفاده از نظر & ۳ & ۳ & یک ارزیابی در دوره \\ \addlinespace[2pt]
+
+\lr{K10} & گستردگی پروژه & ۴ & ۳ & تمرکز روی جریان‌های اصلی \\ \addlinespace[2pt]
+
+\end{longtable}
+
+\section{بازبینی و موارد باز}
+مطابق بخش ۴\faDecimalSeparator{}۵\faDecimalSeparator{}۶\faComma{} مرور اولیه با کمک مدل زبانی انجام شده است. مرور مستقل عضو دوم\faComma{} متخصص و مشتری هنوز انجام نشده است. جدول زیر پیشنهادها و نواقص را ثبت می‌کند و تأیید استاد را مفروض نمی‌گیرد.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.13\linewidth} >{\raggedleft\arraybackslash}p{0.4\linewidth} >{\raggedleft\arraybackslash}p{0.37\linewidth}}
+
+\toprule \textbf{شناسه} & \textbf{موضوع} & \textbf{ردیابی / وضعیت} \\ \midrule \endfirsthead \toprule \textbf{شناسه} & \textbf{موضوع} & \textbf{ردیابی / وضعیت} \\ \midrule \endhead \bottomrule \endfoot
+
+\lr{REV01} & تعارض چندنقشی بودن با سند استاد & \lr{R1.5}؛ تأیید استاد دریافت نشده \\ \addlinespace[2pt]
+
+\lr{REV02} & ترکیب ارزیابی قاعده‌مند و عامل & \lr{R5.10} و \lr{R5.11}؛ باز \\ \addlinespace[2pt]
+
+\lr{REV03} & تکرار قواعد جریمه & \lr{R4.12}\faComma{} \lr{R5.15}\faComma{} \lr{R6.11}؛ ارجاع به \lr{R9.5} \\ \addlinespace[2pt]
+
+\lr{REV04} & منفعت مدرس از نمره بالاتر & \lr{K4}؛ \lr{R6.16} و \lr{R10.14} پیشنهاد شده \\ \addlinespace[2pt]
+
+\lr{REV05} & وضعیت دوره‌های جاری پس از تنزل & \lr{R9.14}؛ باز \\ \addlinespace[2pt]
+
+\lr{REV06} & انتقال فعالیت تغییریافته & \lr{R14.4}؛ باز \\ \addlinespace[2pt]
+
+\lr{REV07} & تأثیر اصلاح نمره بر مدرس & \lr{R15.10}؛ پیشنهادی \\ \addlinespace[2pt]
+
+\lr{REV08} & گردکردن امتیاز و تجمیع تلاش‌ها & \lr{R9.4}؛ باز \\ \addlinespace[2pt]
+
+\lr{REV09} & شرایط آزمون کارایی & \lr{NFR2}؛ باز \\ \addlinespace[2pt]
+
+\lr{REV10} & داده معتبر آزمون عامل & \lr{NFR7}؛ باز \\ \addlinespace[2pt]
+
+\lr{REV11} & قطع ارتباط در مأموریت یا امتحان & \lr{R5} و \lr{R6}؛ باز \\ \addlinespace[2pt]
+
+\lr{REV12} & اثر رقابت و جریمه بر کیفیت یادگیری & \lr{R9}؛ نیازمند بررسی \\ \addlinespace[2pt]
+
+\lr{REV13} & حد نصاب امتحان و نمره نهایی & \lr{R6.3} و \lr{R6.9}؛ باز \\ \addlinespace[2pt]
+
+\lr{REV14} & اثر راهنمایی و تلاش مجدد & \lr{R5.20}؛ قواعد دقیق باز \\ \addlinespace[2pt]
+
+\end{longtable}
+
+پیشنهادهای بازبینی در \lr{R2.15}\faComma{} \lr{R5.18} تا \lr{R5.20}\faComma{} \lr{R6.16}\faComma{} \lr{R9.20} و \lr{R9.21}\faComma{} \lr{R10.14} و \lr{R15.9} و \lr{R15.10} منعکس شده‌اند. همچنین قواعد تکراری جریمه به \lr{R9.5} ارجاع داده شده‌اند. جزئیات معیار موفقیت تمرین\faComma{} اثبات مشاهده مجدد\faComma{} بانک سؤال\faComma{} بررسی صحت تمرین تولیدشده\faComma{} حریم خصوصی رتبه‌بندی و مدت نگهداری داده باز هستند. ممنوعیت نقش هم‌زمان و ارزیابی آزاد هوش مصنوعی به‌عنوان تصمیم تیم حفظ شده‌اند؛ انطباق کامل با استاد تأیید نشده است. ارزیابی دارای پاسخ مشخص و سناریوهای فرضی همچنان جزء دامنه پایه هستند.
+\section{گزارش استفاده از مدل زبانی}
+شناسه فعالیت: \lr{LLM-04-01}؛ ابزار: \lr{ChatGPT}؛ مدل: \lr{GPT-6.2}؛ تاریخ تعامل: ۲۱ آذر ۱۴۰۵. عضو هدایت‌کننده: [ماهان محمدی]؛ عضو بازبین: [محمدعلی حسینی].
+هدف: استخراج و دسته‌بندی نیازمندی‌ها\faComma{} رفع ابهام و بازبینی. ورودی: تعریف رسمی پروژه\faComma{} دستور فاز اول\faComma{} فصل چهارم و توضیحات تیم. خروجی: پرسش‌های روشن‌کننده\faComma{} پیش‌نویس نیازمندی و کشف تعارض. نمونه پرامپت واقعی از گفت‌وگو: «ترتیب اولویت اهداف کسب‌وکار از نظر من: ۱. کیفیت یادگیری و احراز مهارت دانشجویان ۲. افزایش انگیزه از طریق گیمیفیکیشن و رقابت ۳. آموزش شخصی‌سازی‌شده با هوش مصنوعی ۴. کاهش بار کاری مدرس ۵. کنترل کیفیت و مدیریت آموزشی». متن کامل زنجیره تعامل توسط تیم به پیوست اضافه میشود.
+
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.21\linewidth} >{\raggedleft\arraybackslash}p{0.32\linewidth} >{\raggedleft\arraybackslash}p{0.37\linewidth}}
+
+\toprule \textbf{موضوع} & \textbf{قبل} & \textbf{بعد} \\ \midrule \endfirsthead \toprule \textbf{موضوع} & \textbf{قبل} & \textbf{بعد} \\ \midrule \endhead \bottomrule \endfoot
+
+مأموریت & ویدئو\faComma{} تمرین\faComma{} امتحان & افزودن مأموریت تعاملی \\ \addlinespace[2pt]
+
+نشان مهارت & حذف نشان & کسب امتیاز کامل دوره \\ \addlinespace[2pt]
+
+تمرین جبرانی & وابسته به عامل & تابع قواعد مدرس \\ \addlinespace[2pt]
+
+اعتراض & نامشخص & مدرس سپس مدیر \\ \addlinespace[2pt]
+
+ارزیابی مدرس & قاعده مبهم & ارزیابی مثبت و منفی علاوه بر امتیاز دوره \\ \addlinespace[2pt]
+
+نقش‌ها & اختلاف با استاد & حفظ ممنوعیت هم‌زمان با ثبت اختلاف \\ \addlinespace[2pt]
+
+\end{longtable}
+
+نمونه محدودیت خروجی مدل: مقادیر کارایی و دقت عامل بدون آزمون پیشنهاد شدند و قواعد جریمه در چند گروه تکرار شده بودند. پیشنهاد اصلاح\faComma{} متمرکزکردن قواعد در \lr{R9} و ثبت معیارهای عددی به‌عنوان فرض بود. دلایل پذیرش یا رد پیشنهادها\faComma{} نام‌ها\faComma{} فعالیت دقیق پایان فصل انگلیسی و بازبینی عضو دوم باید با شواهد واقعی تکمیل شوند. این متن مدعی انجام آن فعالیت یا بازبینی واقعی نیست.
+\section*{نمایه اصطلاحات}
+\addcontentsline{toc}{section}{نمایه اصطلاحات}
+\begin{longtable}{p{.37\linewidth}p{.53\linewidth}}
+\toprule اصطلاح & محل مراجعه \\ \midrule
+عامل هوشمند & بخش ۱\faDecimalSeparator{}۳\faComma{} \lr{R7}\faComma{} \lr{NFR7} \\
+امتیاز و لیگ & \lr{R9}\faComma{} \lr{R10}\faComma{} پیوست قواعد \\
+تمرین جبرانی & \lr{R8}\faComma{} پیوست مأموریت \\
+مأموریت & \lr{R5}\faComma{} پیوست مأموریت و \lr{AM01} \\
+نسخه دوره & \lr{R14} \\
+اعتراض & \lr{R15} \\
+گواهی و نشان مهارت & \lr{R11} \\
+پیش‌نیاز & \lr{R3} \\
+\bottomrule
+\end{longtable}
+\end{document}
