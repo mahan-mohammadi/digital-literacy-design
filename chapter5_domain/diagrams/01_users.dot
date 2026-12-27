@@ -1,0 +1,30 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.15, nodesep=0.32, ranksep=0.55, dpi=180, splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=11];
+edge [fontname="DejaVu Sans",fontsize=9,arrowsize=0.8,color="#3b4650",labeldistance=1.6];
+User [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>User</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">name : String</TD></TR></TABLE>>];
+Student [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Student</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">/totalPoints : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">/rank : Integer [0..1]</TD></TR></TABLE>>];
+Instructor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Instructor</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">/earnedPoints : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">/totalPoints : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">/rank : Integer [0..1]</TD></TR></TABLE>>];
+Admin [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Admin</B></TD></TR></TABLE>>];
+Account [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Account</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR></TABLE>>];
+Course [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Course</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">courseNumber : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">isActive : Boolean</TD></TR></TABLE>>];
+CourseVersion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>CourseVersion</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">versionNumber : Integer</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">title : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">topic : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">learningGoal : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">publicationStatus : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">maxPoints : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">minPassingGrade : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">exerciseWeight : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">missionWeight : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">examWeight : Decimal</TD></TR></TABLE>>];
+PublicationReview [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>PublicationReview</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">decision : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">reason : String [0..1]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">reviewedAt : DateTime</TD></TR></TABLE>>];
+Enrollment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Enrollment</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">enrolledAt : DateTime</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">finalGrade : Decimal [0..1]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">earnedPoints : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">/progress : Decimal</TD></TR></TABLE>>];
+Topic [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Topic</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">name : String</TD></TR></TABLE>>];
+User -> Student [dir=back,arrowtail=empty];
+User -> Instructor [dir=back,arrowtail=empty];
+User -> Admin [dir=back,arrowtail=empty];
+User -> Account [dir=none,label="owns",taillabel="1",headlabel="1"];
+Admin -> Account [dir=none,label="approves",taillabel="0..1",headlabel="0..*"];
+Admin -> Account [dir=none,label="blocks",taillabel="0..1",headlabel="0..*"];
+Instructor -> Course [dir=none,label="creates",taillabel="1",headlabel="0..*"];
+Course -> CourseVersion [dir=back,arrowtail=odiamond,label="versions",taillabel="1",headlabel="1..*"];
+CourseVersion -> Course [dir=none,label="requires",taillabel="0..*",headlabel="0..*"];
+CourseVersion -> PublicationReview [dir=none,label="receives",taillabel="1",headlabel="0..*"];
+Admin -> PublicationReview [dir=none,label="reviews",taillabel="1",headlabel="0..*"];
+Student -> Enrollment [dir=none,label="registers",taillabel="1",headlabel="0..*"];
+Course -> Enrollment [dir=none,label="includes",taillabel="1",headlabel="0..*"];
+CourseVersion -> Enrollment [dir=none,label="current version",taillabel="1",headlabel="0..*"];
+Topic -> CourseVersion [dir=none,label="covers",taillabel="1..*",headlabel="0..*"];
+}

@@ -1,0 +1,75 @@
+@startuml
+hide empty methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+top to bottom direction
+title DM-02
+abstract class LearningActivity {
+  title : String
+  passingGrade : Decimal
+}
+class Exercise {
+}
+class Exam {
+  minPassingGrade : Decimal
+}
+class Mission {
+  scenario : String
+  learningGoal : String
+}
+class RemedialExercise {
+  instructions : String
+}
+class CourseVersion {
+}
+class Video {
+  title : String
+  duration : Integer
+}
+class Enrollment {
+}
+class VideoProgress {
+  status : String
+  completedAt : DateTime [0..1]
+}
+class QuestionBank {
+  title : String
+}
+class Question {
+  text : String
+  type : String
+  maxGrade : Decimal
+  acceptableAnswer : String [0..1]
+}
+class EvaluationCriterion {
+  description : String
+  acceptableCondition : String
+  weight : Decimal
+}
+class AnswerOption {
+  text : String
+  isCorrect : Boolean
+}
+LearningActivity <|-- Exercise
+LearningActivity <|-- Exam
+LearningActivity <|-- Mission
+LearningActivity <|-- RemedialExercise
+CourseVersion "1" o-- "0..*" Video : contains
+CourseVersion "1" -- "0..*" LearningActivity : defines
+Video "1" o-- "0..*" Exercise : contains
+Enrollment "1" -- "0..*" VideoProgress : records
+Video "1" -- "0..*" VideoProgress : tracked for
+CourseVersion "1" o-- "0..1" QuestionBank : owns
+QuestionBank "0..1" o-- "0..*" Question : contains
+Exam "0..1" -- "0..1" QuestionBank : uses
+Exercise "0..1" -- "0..*" Question : includes
+LearningActivity "1" o-- "0..*" EvaluationCriterion : evaluated by
+Question "0..1" -- "0..*" EvaluationCriterion : specific criterion
+Question "1" o-- "0..*" AnswerOption : options
+LearningActivity "0..*" -- "0..*" LearningActivity : corresponds to
+Video "0..*" -- "0..*" Video : corresponds to
+@enduml

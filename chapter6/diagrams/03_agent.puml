@@ -1,0 +1,27 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle folder
+skinparam linetype polyline
+package "SS12 / AI Agent" {
+component "Public interface" as API
+component "Task coordinator" as CTRL
+component "Learning assistant" as LA
+component "Assessment proposal" as EA
+component "Mission generator" as MG
+component "Remedial generator" as RG
+component "Model adapter" as AD
+}
+rectangle "AI model" as LLM
+API --> CTRL
+CTRL --> LA
+CTRL --> EA
+CTRL --> MG
+CTRL --> RG
+LA --> AD
+EA --> AD
+MG --> AD
+RG --> AD
+AD --> LLM
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+hide empty methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+top to bottom direction
+title DM-06
+class Enrollment {
+}
+class CourseQuestion {
+  text : String
+  submittedAt : DateTime
+}
+class CourseReply {
+  text : String
+  submittedAt : DateTime
+}
+class Instructor {
+}
+class Student {
+}
+class Appeal {
+  reason : String
+  submittedAt : DateTime
+  status : String
+}
+class Attempt {
+}
+class AppealReview {
+  reviewLevel : Integer
+  decision : String
+  previousGrade : Decimal
+  revisedGrade : Decimal [0..1]
+  explanation : String
+  reviewedAt : DateTime
+}
+class Admin {
+}
+class GradeRevision {
+}
+abstract class User {
+}
+class PointEvent {
+}
+Enrollment "1" -- "0..*" CourseQuestion : asks within
+CourseQuestion "1" o-- "0..*" CourseReply : receives
+Instructor "1" -- "0..*" CourseReply : writes
+Student "1" -- "0..*" Appeal : submits
+Attempt "1" -- "0..*" Appeal : disputed attempt
+Appeal "1" o-- "0..2" AppealReview : stages
+Instructor "0..1" -- "0..*" AppealReview : first review
+Admin "0..1" -- "0..*" AppealReview : second review
+AppealReview "0..1" -- "0..*" GradeRevision : results in
+User "1" -- "0..*" GradeRevision : authorized reviser
+GradeRevision "0..1" -- "0..*" PointEvent : correction source
+@enduml

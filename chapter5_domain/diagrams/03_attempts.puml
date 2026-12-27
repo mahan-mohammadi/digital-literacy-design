@@ -1,0 +1,83 @@
+@startuml
+hide empty methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+top to bottom direction
+title DM-03
+class Attempt {
+  attemptNumber : Integer
+  submittedAt : DateTime [0..1]
+  finalGrade : Decimal [0..1]
+  result : String [0..1]
+  status : String
+}
+class MissionAttempt {
+}
+class Enrollment {
+}
+class CourseVersion {
+}
+abstract class LearningActivity {
+}
+class Mission {
+}
+class SimulationEnvironment {
+  description : String
+  approvalStatus : String
+}
+class Instructor {
+}
+class Decision {
+  sequenceNumber : Integer
+  action : String
+  explanation : String [0..1]
+}
+class Answer {
+  response : String [0..1]
+}
+class Question {
+}
+class AnswerOption {
+}
+class Evaluation {
+  proposedGrade : Decimal [0..1]
+  finalGrade : Decimal [0..1]
+  feedback : String
+  status : String
+}
+class GradeRevision {
+  previousGrade : Decimal
+  revisedGrade : Decimal
+  reason : String
+  revisedAt : DateTime
+}
+class Hint {
+  content : String
+}
+class HintUsage {
+  usedAt : DateTime
+}
+Attempt <|-- MissionAttempt
+Enrollment "1" -- "0..*" Attempt : makes
+CourseVersion "1" -- "0..*" Attempt : original version
+LearningActivity "1" -- "0..*" Attempt : attempts of
+Mission "1" -- "0..*" SimulationEnvironment : has variants
+Instructor "0..1" -- "0..*" SimulationEnvironment : approves
+SimulationEnvironment "1" -- "0..*" MissionAttempt : uses
+MissionAttempt "1" o-- "0..*" Decision : contains
+Attempt "1" o-- "0..*" Answer : contains
+Question "1" -- "0..*" Answer : answered
+AnswerOption "0..*" -- "0..*" Answer : selected
+Answer "0..1" -- "0..1" Evaluation : evaluated by
+MissionAttempt "0..1" -- "0..1" Evaluation : evaluated by
+Instructor "0..1" -- "0..*" Evaluation : finalizes
+Attempt "1" -- "0..*" GradeRevision : grade history
+Evaluation "0..1" -- "0..*" GradeRevision : concerns
+Mission "1" o-- "0..*" Hint : provides
+Attempt "1" -- "0..*" HintUsage : uses
+Hint "1" -- "0..*" HintUsage : usage
+@enduml

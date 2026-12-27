@@ -1,0 +1,34 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.15, nodesep=0.32, ranksep=0.55, dpi=180, splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=11];
+edge [fontname="DejaVu Sans",fontsize=9,arrowsize=0.8,color="#3b4650",labeldistance=1.6];
+Student [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Student</B></TD></TR></TABLE>>];
+Conversation [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Conversation</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">startedAt : DateTime</TD></TR></TABLE>>];
+Message [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Message</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">content : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">senderType : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">sentAt : DateTime</TD></TR></TABLE>>];
+Enrollment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Enrollment</B></TD></TR></TABLE>>];
+Weakness [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Weakness</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">errorType : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">occurrenceCount : Integer</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR></TABLE>>];
+Skill [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Skill</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">name : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">description : String</TD></TR></TABLE>>];
+CourseVersion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>CourseVersion</B></TD></TR></TABLE>>];
+Instructor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Instructor</B></TD></TR></TABLE>>];
+RemedialRule [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>RemedialRule</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">triggerCondition : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">reassessmentCriterion : String</TD></TR></TABLE>>];
+RemedialRecommendation [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>RemedialRecommendation</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">offeredAt : DateTime</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR></TABLE>>];
+RemedialExercise [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>RemedialExercise</B></TD></TR></TABLE>>];
+Attempt [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Attempt</B></TD></TR></TABLE>>];
+SkillProgress [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>SkillProgress</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">lastAssessedAt : DateTime [0..1]</TD></TR></TABLE>>];
+EvaluationCriterion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>EvaluationCriterion</B></TD></TR></TABLE>>];
+Student -> Conversation [dir=none,label="participates",taillabel="1",headlabel="0..*"];
+Conversation -> Message [dir=back,arrowtail=odiamond,label="contains",taillabel="1",headlabel="0..*"];
+Enrollment -> Weakness [dir=none,label="identified in",taillabel="1",headlabel="0..*"];
+Skill -> Weakness [dir=none,label="concerns",taillabel="1",headlabel="0..*"];
+CourseVersion -> Skill [dir=none,label="teaches",taillabel="0..*",headlabel="0..*"];
+Instructor -> RemedialRule [dir=none,label="defines",taillabel="1",headlabel="0..*"];
+CourseVersion -> RemedialRule [dir=none,label="applies",taillabel="1",headlabel="0..*"];
+Skill -> RemedialRule [dir=none,label="targets",taillabel="1",headlabel="0..*"];
+Weakness -> RemedialRecommendation [dir=none,label="motivates",taillabel="1",headlabel="0..*"];
+RemedialRule -> RemedialRecommendation [dir=none,label="governs",taillabel="1",headlabel="0..*"];
+RemedialExercise -> RemedialRecommendation [dir=none,label="recommends",taillabel="1",headlabel="0..*"];
+RemedialRecommendation -> Attempt [dir=none,label="resulting attempts",taillabel="0..1",headlabel="0..*"];
+Student -> SkillProgress [dir=none,label="records",taillabel="1",headlabel="0..*"];
+Skill -> SkillProgress [dir=none,label="measures",taillabel="1",headlabel="0..*"];
+EvaluationCriterion -> Skill [dir=none,label="assesses",taillabel="0..*",headlabel="0..*"];
+}

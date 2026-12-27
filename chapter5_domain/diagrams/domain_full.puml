@@ -1,0 +1,314 @@
+@startuml
+hide empty methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+title Complete conceptual domain model
+abstract class User {
+  name : String
+}
+class Student {
+  /totalPoints : Decimal
+  /rank : Integer [0..1]
+}
+class Instructor {
+  /earnedPoints : Decimal
+  /totalPoints : Decimal
+  /rank : Integer [0..1]
+}
+class Admin {
+}
+class Account {
+  status : String
+}
+class Course {
+  courseNumber : String
+  isActive : Boolean
+}
+class CourseVersion {
+  versionNumber : Integer
+  title : String
+  topic : String
+  learningGoal : String
+  publicationStatus : String
+  maxPoints : Decimal
+  minPassingGrade : Decimal
+  exerciseWeight : Decimal
+  missionWeight : Decimal
+  examWeight : Decimal
+}
+class PublicationReview {
+  decision : String
+  reason : String [0..1]
+  reviewedAt : DateTime
+}
+class Enrollment {
+  enrolledAt : DateTime
+  status : String
+  finalGrade : Decimal [0..1]
+  earnedPoints : Decimal
+  /progress : Decimal
+}
+class Video {
+  title : String
+  duration : Integer
+}
+class VideoProgress {
+  status : String
+  completedAt : DateTime [0..1]
+}
+abstract class LearningActivity {
+  title : String
+  passingGrade : Decimal
+}
+class Exercise {
+}
+class Exam {
+  minPassingGrade : Decimal
+}
+class Mission {
+  scenario : String
+  learningGoal : String
+}
+class RemedialExercise {
+  instructions : String
+}
+class QuestionBank {
+  title : String
+}
+class Question {
+  text : String
+  type : String
+  maxGrade : Decimal
+  acceptableAnswer : String [0..1]
+}
+class AnswerOption {
+  text : String
+  isCorrect : Boolean
+}
+class EvaluationCriterion {
+  description : String
+  acceptableCondition : String
+  weight : Decimal
+}
+class Attempt {
+  attemptNumber : Integer
+  submittedAt : DateTime [0..1]
+  finalGrade : Decimal [0..1]
+  result : String [0..1]
+  status : String
+}
+class MissionAttempt {
+}
+class SimulationEnvironment {
+  description : String
+  approvalStatus : String
+}
+class Decision {
+  sequenceNumber : Integer
+  action : String
+  explanation : String [0..1]
+}
+class Answer {
+  response : String [0..1]
+}
+class Evaluation {
+  proposedGrade : Decimal [0..1]
+  finalGrade : Decimal [0..1]
+  feedback : String
+  status : String
+}
+class GradeRevision {
+  previousGrade : Decimal
+  revisedGrade : Decimal
+  reason : String
+  revisedAt : DateTime
+}
+class Hint {
+  content : String
+}
+class HintUsage {
+  usedAt : DateTime
+}
+class Conversation {
+  startedAt : DateTime
+}
+class Message {
+  content : String
+  senderType : String
+  sentAt : DateTime
+}
+class Skill {
+  name : String
+  description : String
+}
+class SkillProgress {
+  status : String
+  lastAssessedAt : DateTime [0..1]
+}
+class Weakness {
+  errorType : String
+  occurrenceCount : Integer
+  status : String
+}
+class RemedialRule {
+  triggerCondition : String
+  reassessmentCriterion : String
+}
+class RemedialRecommendation {
+  offeredAt : DateTime
+  status : String
+}
+class League {
+  level : Integer
+  category : String
+  minPoints : Decimal
+  maxPoints : Decimal [0..1]
+}
+class PenaltyRule {
+  activityType : String
+  penaltyAmount : Decimal
+}
+class PointEvent {
+  eventType : String
+  amount : Decimal
+  occurredAt : DateTime
+  reason : String
+}
+class TeachingReview {
+  score : Decimal
+  comment : String [0..1]
+  submittedAt : DateTime
+}
+class Certificate {
+  issuedAt : DateTime
+  studentName : String
+  courseTitle : String
+  instructorName : String
+  status : String
+}
+class Badge {
+  awardedAt : DateTime
+  status : String
+}
+class CourseQuestion {
+  text : String
+  submittedAt : DateTime
+}
+class CourseReply {
+  text : String
+  submittedAt : DateTime
+}
+class Appeal {
+  reason : String
+  submittedAt : DateTime
+  status : String
+}
+class AppealReview {
+  reviewLevel : Integer
+  decision : String
+  previousGrade : Decimal
+  revisedGrade : Decimal [0..1]
+  explanation : String
+  reviewedAt : DateTime
+}
+class Topic {
+  name : String
+}
+User <|-- Student
+User <|-- Instructor
+User <|-- Admin
+User "1" -- "1" Account : owns
+Admin "0..1" -- "0..*" Account : approves
+Admin "0..1" -- "0..*" Account : blocks
+Instructor "1" -- "0..*" Course : creates
+Course "1" o-- "1..*" CourseVersion : versions
+CourseVersion "0..*" -- "0..*" Course : requires
+CourseVersion "1" -- "0..*" PublicationReview : receives
+Admin "1" -- "0..*" PublicationReview : reviews
+Student "1" -- "0..*" Enrollment : registers
+Course "1" -- "0..*" Enrollment : includes
+CourseVersion "1" -- "0..*" Enrollment : current version
+Topic "1..*" -- "0..*" CourseVersion : covers
+LearningActivity <|-- Exercise
+LearningActivity <|-- Exam
+LearningActivity <|-- Mission
+LearningActivity <|-- RemedialExercise
+CourseVersion "1" o-- "0..*" Video : contains
+CourseVersion "1" -- "0..*" LearningActivity : defines
+Video "1" o-- "0..*" Exercise : contains
+Enrollment "1" -- "0..*" VideoProgress : records
+Video "1" -- "0..*" VideoProgress : tracked for
+CourseVersion "1" o-- "0..1" QuestionBank : owns
+QuestionBank "0..1" o-- "0..*" Question : contains
+Exam "0..1" -- "0..1" QuestionBank : uses
+Exercise "0..1" -- "0..*" Question : includes
+LearningActivity "1" o-- "0..*" EvaluationCriterion : evaluated by
+Question "0..1" -- "0..*" EvaluationCriterion : specific criterion
+Question "1" o-- "0..*" AnswerOption : options
+LearningActivity "0..*" -- "0..*" LearningActivity : corresponds to
+Video "0..*" -- "0..*" Video : corresponds to
+Attempt <|-- MissionAttempt
+Enrollment "1" -- "0..*" Attempt : makes
+CourseVersion "1" -- "0..*" Attempt : original version
+LearningActivity "1" -- "0..*" Attempt : attempts of
+Mission "1" -- "0..*" SimulationEnvironment : has variants
+Instructor "0..1" -- "0..*" SimulationEnvironment : approves
+SimulationEnvironment "1" -- "0..*" MissionAttempt : uses
+MissionAttempt "1" o-- "0..*" Decision : contains
+Attempt "1" o-- "0..*" Answer : contains
+Question "1" -- "0..*" Answer : answered
+AnswerOption "0..*" -- "0..*" Answer : selected
+Answer "0..1" -- "0..1" Evaluation : evaluated by
+MissionAttempt "0..1" -- "0..1" Evaluation : evaluated by
+Instructor "0..1" -- "0..*" Evaluation : finalizes
+Attempt "1" -- "0..*" GradeRevision : grade history
+Evaluation "0..1" -- "0..*" GradeRevision : concerns
+Mission "1" o-- "0..*" Hint : provides
+Attempt "1" -- "0..*" HintUsage : uses
+Hint "1" -- "0..*" HintUsage : usage
+Student "1" -- "0..*" Conversation : participates
+Conversation "1" o-- "0..*" Message : contains
+Enrollment "1" -- "0..*" Weakness : identified in
+Skill "1" -- "0..*" Weakness : concerns
+CourseVersion "0..*" -- "0..*" Skill : teaches
+Instructor "1" -- "0..*" RemedialRule : defines
+CourseVersion "1" -- "0..*" RemedialRule : applies
+Skill "1" -- "0..*" RemedialRule : targets
+Weakness "1" -- "0..*" RemedialRecommendation : motivates
+RemedialRule "1" -- "0..*" RemedialRecommendation : governs
+RemedialExercise "1" -- "0..*" RemedialRecommendation : recommends
+RemedialRecommendation "0..1" -- "0..*" Attempt : resulting attempts
+Student "1" -- "0..*" SkillProgress : records
+Skill "1" -- "0..*" SkillProgress : measures
+EvaluationCriterion "0..*" -- "0..*" Skill : assesses
+League "0..1" -- "0..*" Student : student members
+League "0..1" -- "0..*" Instructor : instructor members
+League "0..1" -- "0..*" CourseVersion : access threshold
+CourseVersion "1" o-- "0..*" PenaltyRule : defines
+Admin "0..1" -- "0..*" PenaltyRule : approves
+User "1" -- "0..*" PointEvent : receives
+Enrollment "0..1" -- "0..*" PointEvent : completion source
+Attempt "0..1" -- "0..*" PointEvent : failure source
+TeachingReview "0..1" -- "0..*" PointEvent : rating source
+Enrollment "1" -- "0..1" TeachingReview : submits
+Instructor "1" -- "0..*" TeachingReview : evaluated teacher
+Enrollment "1" -- "0..1" Certificate : earns
+Enrollment "1" -- "0..1" Badge : earns
+CourseVersion "1" -- "0..*" Certificate : issued for
+CourseVersion "1" -- "0..*" Badge : awarded for
+PenaltyRule "0..1" -- "0..*" PointEvent : applied rule
+Enrollment "1" -- "0..*" CourseQuestion : asks within
+CourseQuestion "1" o-- "0..*" CourseReply : receives
+Instructor "1" -- "0..*" CourseReply : writes
+Student "1" -- "0..*" Appeal : submits
+Attempt "1" -- "0..*" Appeal : disputed attempt
+Appeal "1" o-- "0..2" AppealReview : stages
+Instructor "0..1" -- "0..*" AppealReview : first review
+Admin "0..1" -- "0..*" AppealReview : second review
+AppealReview "0..1" -- "0..*" GradeRevision : results in
+User "1" -- "0..*" GradeRevision : authorized reviser
+GradeRevision "0..1" -- "0..*" PointEvent : correction source
+@enduml

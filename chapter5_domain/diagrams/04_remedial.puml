@@ -1,0 +1,69 @@
+@startuml
+hide empty methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+top to bottom direction
+title DM-04
+class Student {
+}
+class Conversation {
+  startedAt : DateTime
+}
+class Message {
+  content : String
+  senderType : String
+  sentAt : DateTime
+}
+class Enrollment {
+}
+class Weakness {
+  errorType : String
+  occurrenceCount : Integer
+  status : String
+}
+class Skill {
+  name : String
+  description : String
+}
+class CourseVersion {
+}
+class Instructor {
+}
+class RemedialRule {
+  triggerCondition : String
+  reassessmentCriterion : String
+}
+class RemedialRecommendation {
+  offeredAt : DateTime
+  status : String
+}
+class RemedialExercise {
+}
+class Attempt {
+}
+class SkillProgress {
+  status : String
+  lastAssessedAt : DateTime [0..1]
+}
+class EvaluationCriterion {
+}
+Student "1" -- "0..*" Conversation : participates
+Conversation "1" o-- "0..*" Message : contains
+Enrollment "1" -- "0..*" Weakness : identified in
+Skill "1" -- "0..*" Weakness : concerns
+CourseVersion "0..*" -- "0..*" Skill : teaches
+Instructor "1" -- "0..*" RemedialRule : defines
+CourseVersion "1" -- "0..*" RemedialRule : applies
+Skill "1" -- "0..*" RemedialRule : targets
+Weakness "1" -- "0..*" RemedialRecommendation : motivates
+RemedialRule "1" -- "0..*" RemedialRecommendation : governs
+RemedialExercise "1" -- "0..*" RemedialRecommendation : recommends
+RemedialRecommendation "0..1" -- "0..*" Attempt : resulting attempts
+Student "1" -- "0..*" SkillProgress : records
+Skill "1" -- "0..*" SkillProgress : measures
+EvaluationCriterion "0..*" -- "0..*" Skill : assesses
+@enduml

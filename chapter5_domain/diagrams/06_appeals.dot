@@ -1,0 +1,28 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.15, nodesep=0.32, ranksep=0.55, dpi=180, splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=11];
+edge [fontname="DejaVu Sans",fontsize=9,arrowsize=0.8,color="#3b4650",labeldistance=1.6];
+Enrollment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Enrollment</B></TD></TR></TABLE>>];
+CourseQuestion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>CourseQuestion</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">text : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">submittedAt : DateTime</TD></TR></TABLE>>];
+CourseReply [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>CourseReply</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">text : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">submittedAt : DateTime</TD></TR></TABLE>>];
+Instructor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Instructor</B></TD></TR></TABLE>>];
+Student [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Student</B></TD></TR></TABLE>>];
+Appeal [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Appeal</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">reason : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">submittedAt : DateTime</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR></TABLE>>];
+Attempt [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Attempt</B></TD></TR></TABLE>>];
+AppealReview [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>AppealReview</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">reviewLevel : Integer</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">decision : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">previousGrade : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">revisedGrade : Decimal [0..1]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">explanation : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">reviewedAt : DateTime</TD></TR></TABLE>>];
+Admin [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Admin</B></TD></TR></TABLE>>];
+GradeRevision [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>GradeRevision</B></TD></TR></TABLE>>];
+User [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>User</B></TD></TR></TABLE>>];
+PointEvent [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>PointEvent</B></TD></TR></TABLE>>];
+Enrollment -> CourseQuestion [dir=none,label="asks within",taillabel="1",headlabel="0..*"];
+CourseQuestion -> CourseReply [dir=back,arrowtail=odiamond,label="receives",taillabel="1",headlabel="0..*"];
+Instructor -> CourseReply [dir=none,label="writes",taillabel="1",headlabel="0..*"];
+Student -> Appeal [dir=none,label="submits",taillabel="1",headlabel="0..*"];
+Attempt -> Appeal [dir=none,label="disputed attempt",taillabel="1",headlabel="0..*"];
+Appeal -> AppealReview [dir=back,arrowtail=odiamond,label="stages",taillabel="1",headlabel="0..2"];
+Instructor -> AppealReview [dir=none,label="first review",taillabel="0..1",headlabel="0..*"];
+Admin -> AppealReview [dir=none,label="second review",taillabel="0..1",headlabel="0..*"];
+AppealReview -> GradeRevision [dir=none,label="results in",taillabel="0..1",headlabel="0..*"];
+User -> GradeRevision [dir=none,label="authorized reviser",taillabel="1",headlabel="0..*"];
+GradeRevision -> PointEvent [dir=none,label="correction source",taillabel="0..1",headlabel="0..*"];
+}

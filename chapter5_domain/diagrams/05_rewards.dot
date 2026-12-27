@@ -1,0 +1,34 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.15, nodesep=0.32, ranksep=0.55, dpi=180, splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=11];
+edge [fontname="DejaVu Sans",fontsize=9,arrowsize=0.8,color="#3b4650",labeldistance=1.6];
+League [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>League</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">level : Integer</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">category : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">minPoints : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">maxPoints : Decimal [0..1]</TD></TR></TABLE>>];
+Student [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Student</B></TD></TR></TABLE>>];
+Instructor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Instructor</B></TD></TR></TABLE>>];
+CourseVersion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>CourseVersion</B></TD></TR></TABLE>>];
+PenaltyRule [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>PenaltyRule</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">activityType : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">penaltyAmount : Decimal</TD></TR></TABLE>>];
+Admin [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Admin</B></TD></TR></TABLE>>];
+User [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>User</B></TD></TR></TABLE>>];
+PointEvent [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>PointEvent</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">eventType : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">amount : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">occurredAt : DateTime</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">reason : String</TD></TR></TABLE>>];
+Enrollment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Enrollment</B></TD></TR></TABLE>>];
+Attempt [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Attempt</B></TD></TR></TABLE>>];
+TeachingReview [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>TeachingReview</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">score : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">comment : String [0..1]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">submittedAt : DateTime</TD></TR></TABLE>>];
+Certificate [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Certificate</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">issuedAt : DateTime</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">studentName : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">courseTitle : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">instructorName : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR></TABLE>>];
+Badge [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Badge</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">awardedAt : DateTime</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR></TABLE>>];
+League -> Student [dir=none,label="student members",taillabel="0..1",headlabel="0..*"];
+League -> Instructor [dir=none,label="instructor members",taillabel="0..1",headlabel="0..*"];
+League -> CourseVersion [dir=none,label="access threshold",taillabel="0..1",headlabel="0..*"];
+CourseVersion -> PenaltyRule [dir=back,arrowtail=odiamond,label="defines",taillabel="1",headlabel="0..*"];
+Admin -> PenaltyRule [dir=none,label="approves",taillabel="0..1",headlabel="0..*"];
+User -> PointEvent [dir=none,label="receives",taillabel="1",headlabel="0..*"];
+Enrollment -> PointEvent [dir=none,label="completion source",taillabel="0..1",headlabel="0..*"];
+Attempt -> PointEvent [dir=none,label="failure source",taillabel="0..1",headlabel="0..*"];
+TeachingReview -> PointEvent [dir=none,label="rating source",taillabel="0..1",headlabel="0..*"];
+Enrollment -> TeachingReview [dir=none,label="submits",taillabel="1",headlabel="0..1"];
+Instructor -> TeachingReview [dir=none,label="evaluated teacher",taillabel="1",headlabel="0..*"];
+Enrollment -> Certificate [dir=none,label="earns",taillabel="1",headlabel="0..1"];
+Enrollment -> Badge [dir=none,label="earns",taillabel="1",headlabel="0..1"];
+CourseVersion -> Certificate [dir=none,label="issued for",taillabel="1",headlabel="0..*"];
+CourseVersion -> Badge [dir=none,label="awarded for",taillabel="1",headlabel="0..*"];
+PenaltyRule -> PointEvent [dir=none,label="applied rule",taillabel="0..1",headlabel="0..*"];
+}

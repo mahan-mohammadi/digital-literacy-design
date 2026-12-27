@@ -1,0 +1,36 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.15, nodesep=0.32, ranksep=0.55, dpi=180, splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=11];
+edge [fontname="DejaVu Sans",fontsize=9,arrowsize=0.8,color="#3b4650",labeldistance=1.6];
+LearningActivity [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>LearningActivity</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">title : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">passingGrade : Decimal</TD></TR></TABLE>>];
+Exercise [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Exercise</B></TD></TR></TABLE>>];
+Exam [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Exam</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">minPassingGrade : Decimal</TD></TR></TABLE>>];
+Mission [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Mission</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">scenario : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">learningGoal : String</TD></TR></TABLE>>];
+RemedialExercise [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>RemedialExercise</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">instructions : String</TD></TR></TABLE>>];
+CourseVersion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>CourseVersion</B></TD></TR></TABLE>>];
+Video [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Video</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">title : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">duration : Integer</TD></TR></TABLE>>];
+Enrollment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Enrollment</B></TD></TR></TABLE>>];
+VideoProgress [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>VideoProgress</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">completedAt : DateTime [0..1]</TD></TR></TABLE>>];
+QuestionBank [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>QuestionBank</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">title : String</TD></TR></TABLE>>];
+Question [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>Question</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">text : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">type : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">maxGrade : Decimal</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">acceptableAnswer : String [0..1]</TD></TR></TABLE>>];
+EvaluationCriterion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>EvaluationCriterion</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">description : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">acceptableCondition : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">weight : Decimal</TD></TR></TABLE>>];
+AnswerOption [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#485869"><TR><TD BGCOLOR="#edf1f5"><B>AnswerOption</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">text : String</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">isCorrect : Boolean</TD></TR></TABLE>>];
+LearningActivity -> Exercise [dir=back,arrowtail=empty];
+LearningActivity -> Exam [dir=back,arrowtail=empty];
+LearningActivity -> Mission [dir=back,arrowtail=empty];
+LearningActivity -> RemedialExercise [dir=back,arrowtail=empty];
+CourseVersion -> Video [dir=back,arrowtail=odiamond,label="contains",taillabel="1",headlabel="0..*"];
+CourseVersion -> LearningActivity [dir=none,label="defines",taillabel="1",headlabel="0..*"];
+Video -> Exercise [dir=back,arrowtail=odiamond,label="contains",taillabel="1",headlabel="0..*"];
+Enrollment -> VideoProgress [dir=none,label="records",taillabel="1",headlabel="0..*"];
+Video -> VideoProgress [dir=none,label="tracked for",taillabel="1",headlabel="0..*"];
+CourseVersion -> QuestionBank [dir=back,arrowtail=odiamond,label="owns",taillabel="1",headlabel="0..1"];
+QuestionBank -> Question [dir=back,arrowtail=odiamond,label="contains",taillabel="0..1",headlabel="0..*"];
+Exam -> QuestionBank [dir=none,label="uses",taillabel="0..1",headlabel="0..1"];
+Exercise -> Question [dir=none,label="includes",taillabel="0..1",headlabel="0..*"];
+LearningActivity -> EvaluationCriterion [dir=back,arrowtail=odiamond,label="evaluated by",taillabel="1",headlabel="0..*"];
+Question -> EvaluationCriterion [dir=none,label="specific criterion",taillabel="0..1",headlabel="0..*"];
+Question -> AnswerOption [dir=back,arrowtail=odiamond,label="options",taillabel="1",headlabel="0..*"];
+LearningActivity -> LearningActivity [dir=none,label="corresponds to",taillabel="0..*",headlabel="0..*"];
+Video -> Video [dir=none,label="corresponds to",taillabel="0..*",headlabel="0..*"];
+}

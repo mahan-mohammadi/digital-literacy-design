@@ -1,0 +1,74 @@
+@startuml
+hide empty methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+top to bottom direction
+title DM-01
+abstract class User {
+  name : String
+}
+class Student {
+  /totalPoints : Decimal
+  /rank : Integer [0..1]
+}
+class Instructor {
+  /earnedPoints : Decimal
+  /totalPoints : Decimal
+  /rank : Integer [0..1]
+}
+class Admin {
+}
+class Account {
+  status : String
+}
+class Course {
+  courseNumber : String
+  isActive : Boolean
+}
+class CourseVersion {
+  versionNumber : Integer
+  title : String
+  topic : String
+  learningGoal : String
+  publicationStatus : String
+  maxPoints : Decimal
+  minPassingGrade : Decimal
+  exerciseWeight : Decimal
+  missionWeight : Decimal
+  examWeight : Decimal
+}
+class PublicationReview {
+  decision : String
+  reason : String [0..1]
+  reviewedAt : DateTime
+}
+class Enrollment {
+  enrolledAt : DateTime
+  status : String
+  finalGrade : Decimal [0..1]
+  earnedPoints : Decimal
+  /progress : Decimal
+}
+class Topic {
+  name : String
+}
+User <|-- Student
+User <|-- Instructor
+User <|-- Admin
+User "1" -- "1" Account : owns
+Admin "0..1" -- "0..*" Account : approves
+Admin "0..1" -- "0..*" Account : blocks
+Instructor "1" -- "0..*" Course : creates
+Course "1" o-- "1..*" CourseVersion : versions
+CourseVersion "0..*" -- "0..*" Course : requires
+CourseVersion "1" -- "0..*" PublicationReview : receives
+Admin "1" -- "0..*" PublicationReview : reviews
+Student "1" -- "0..*" Enrollment : registers
+Course "1" -- "0..*" Enrollment : includes
+CourseVersion "1" -- "0..*" Enrollment : current version
+Topic "1..*" -- "0..*" CourseVersion : covers
+@enduml

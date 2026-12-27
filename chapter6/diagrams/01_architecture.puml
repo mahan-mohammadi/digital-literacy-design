@@ -1,0 +1,41 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle folder
+skinparam linetype polyline
+package "Presentation" {
+component "SS01 / Presentation" as UI
+}
+package "Application" {
+component "SS02 / Workflow control" as APP
+}
+package "Business" {
+component "SS03-SS11, SS13-SS14 / Business modules" as CORE
+}
+package "Infrastructure" {
+component "SS15 / Persistence" as P
+component "SS12 / AI Agent" as A
+component "SS16 / Sandbox" as SB
+component "Media storage" as M
+component "Job processing" as J
+component "Backup and recovery" as B
+}
+rectangle "Student / Instructor / Admin" as U
+rectangle "Data store" as DB
+rectangle "AI model" as LLM
+rectangle "Media store" as FILES
+U --> UI : requests
+UI --> APP
+APP --> CORE
+CORE --> P
+CORE --> A
+CORE --> SB
+CORE --> M
+APP --> J
+APP --> P : transaction
+P --> DB
+P --> B
+A --> LLM
+M --> FILES
+@enduml

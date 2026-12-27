@@ -1,0 +1,73 @@
+@startuml
+hide empty methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+top to bottom direction
+title DM-05
+class League {
+  level : Integer
+  category : String
+  minPoints : Decimal
+  maxPoints : Decimal [0..1]
+}
+class Student {
+}
+class Instructor {
+}
+class CourseVersion {
+}
+class PenaltyRule {
+  activityType : String
+  penaltyAmount : Decimal
+}
+class Admin {
+}
+abstract class User {
+}
+class PointEvent {
+  eventType : String
+  amount : Decimal
+  occurredAt : DateTime
+  reason : String
+}
+class Enrollment {
+}
+class Attempt {
+}
+class TeachingReview {
+  score : Decimal
+  comment : String [0..1]
+  submittedAt : DateTime
+}
+class Certificate {
+  issuedAt : DateTime
+  studentName : String
+  courseTitle : String
+  instructorName : String
+  status : String
+}
+class Badge {
+  awardedAt : DateTime
+  status : String
+}
+League "0..1" -- "0..*" Student : student members
+League "0..1" -- "0..*" Instructor : instructor members
+League "0..1" -- "0..*" CourseVersion : access threshold
+CourseVersion "1" o-- "0..*" PenaltyRule : defines
+Admin "0..1" -- "0..*" PenaltyRule : approves
+User "1" -- "0..*" PointEvent : receives
+Enrollment "0..1" -- "0..*" PointEvent : completion source
+Attempt "0..1" -- "0..*" PointEvent : failure source
+TeachingReview "0..1" -- "0..*" PointEvent : rating source
+Enrollment "1" -- "0..1" TeachingReview : submits
+Instructor "1" -- "0..*" TeachingReview : evaluated teacher
+Enrollment "1" -- "0..1" Certificate : earns
+Enrollment "1" -- "0..1" Badge : earns
+CourseVersion "1" -- "0..*" Certificate : issued for
+CourseVersion "1" -- "0..*" Badge : awarded for
+PenaltyRule "0..1" -- "0..*" PointEvent : applied rule
+@enduml

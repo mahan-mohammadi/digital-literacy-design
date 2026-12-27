@@ -1,0 +1,25 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=.2, nodesep=.25, ranksep=.48, fontname="DejaVu Sans", compound=true];
+node [shape=box, style="rounded,filled", fillcolor="#f8fafc", color="#64748b", fontname="DejaVu Sans", fontsize=12];
+edge [color="#64748b", fontname="DejaVu Sans", fontsize=10, arrowsize=.7];
+subgraph cluster_0 { label="SS12 / AI Agent"; color="#b6c4d2"; style="rounded"; fontname="DejaVu Sans";
+API [label="Public interface", shape=box];
+CTRL [label="Task coordinator", shape=box];
+LA [label="Learning assistant", shape=box];
+EA [label="Assessment proposal", shape=box];
+MG [label="Mission generator", shape=box];
+RG [label="Remedial generator", shape=box];
+AD [label="Model adapter", shape=box];
+}
+LLM [label="AI model", fillcolor="#e2e8f0"];
+API -> CTRL [style=solid, label=""];
+CTRL -> LA [style=solid, label=""];
+CTRL -> EA [style=solid, label=""];
+CTRL -> MG [style=solid, label=""];
+CTRL -> RG [style=solid, label=""];
+LA -> AD [style=solid, label=""];
+EA -> AD [style=solid, label=""];
+MG -> AD [style=solid, label=""];
+RG -> AD [style=solid, label=""];
+AD -> LLM [style=solid, label=""];
+}
